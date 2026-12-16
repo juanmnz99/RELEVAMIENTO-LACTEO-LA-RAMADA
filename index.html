@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Simulación de operación · Lácteos La Ramada · Grupo Pomiglio</title>
+<style>
+:root{
+  --bg:#f3f4f1; --card:#ffffff; --ink:#1f2327; --mute:#5d666e; --line:#dde1dc;
+  --brand-red:#c8102e; --brand-green:#0b7a3b; --brand-grey:#5c5c5c;
+  --ok:#1b8a4b; --ok-bg:#e3f4ea; --warn:#b26a00; --warn-bg:#fff1d6; --bad:#c62828; --bad-bg:#fde4e4; --na:#6b7480; --na-bg:#eceef1;
+  --accent:#0b7a3b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{background:#fff;border-bottom:3px solid var(--brand-green)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+header.top img.logo{height:38px;width:auto;display:block}
+header.top img.hc{height:30px;width:auto;display:block;margin-left:auto}
+.client{display:flex;flex-direction:column;line-height:1.2;border-left:1px solid var(--line);padding-left:14px}
+.client small{color:var(--mute);font-size:12px}
+.client strong{font-size:16px}
+.banner{background:#fff8e1;border-bottom:1px solid #f0dca0;color:#6b4e00;font-size:13px}
+.banner .wrap{padding-top:8px;padding-bottom:8px}
+h1{font-size:20px;margin:18px 0 4px}
+.lead{color:var(--mute);margin:0 0 14px;font-size:14px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:650}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eqbtn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 8px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:56px}
+.eqbtn b{display:block;font-size:13.5px;line-height:1.2}
+.eqbtn span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.eqbtn[aria-pressed=true]{border-color:var(--brand-green);background:#eef8f2;box-shadow:inset 0 0 0 1px var(--brand-green)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:10px}
+.ctrls label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px;min-width:0}
+@media(max-width:600px){.ctrls{display:grid;grid-template-columns:1fr 1fr}.ctrls select{width:100%}.ctrls .btn{width:100%}input[type=range]{width:100%}}
+select,button.btn{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:7px 10px;min-height:38px;color:var(--ink)}
+button.btn{cursor:pointer;font-weight:600}
+button.btn.primary{background:var(--brand-green);border-color:var(--brand-green);color:#fff}
+input[type=range]{width:120px;accent-color:var(--brand-green)}
+.cv{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.hud{position:absolute;left:8px;top:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud span{background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:600}
+.hud .clr.ok{color:var(--ok)} .hud .clr.warn{color:var(--warn)} .hud .clr.bad{color:var(--bad)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.head h2{margin:0}
+.tog{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+.tog button{font:inherit;font-weight:700;font-size:13px;border:0;background:#fff;padding:6px 16px;cursor:pointer;color:var(--ink);min-height:34px}
+.tog button[aria-pressed=true]{background:var(--brand-green);color:#fff}
+.msg3d{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.85);font-weight:600;color:var(--mute);text-align:center;padding:20px}
+#cv3dWrap canvas{touch-action:none;cursor:grab;width:100%}
+[hidden]{display:none!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.checks{display:grid;gap:8px}
+.cut{margin:0 0 10px}.cut figcaption{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 4px}
+.cut canvas{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#f4f5f2}
+.meters{display:grid;gap:8px;margin-top:6px}
+.mt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.mt .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mt .l{font-size:13px;font-weight:700}.mt .v{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mt .s{font-size:12px;color:#39414a;margin-top:2px}
+.mt .bar{position:relative;height:6px;border-radius:4px;background:#e6e9e4;margin-top:6px;overflow:hidden}
+.mt .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.mt .bar b{position:absolute;top:-1px;bottom:-1px;width:2px;background:#1f2327;opacity:.55}
+.mt.ok{background:var(--ok-bg);border-color:#bfe3cc}.mt.ok .v{color:var(--ok)}.mt.ok .bar i{background:var(--ok)}
+.mt.warn{background:var(--warn-bg);border-color:#f1d49b}.mt.warn .v{color:var(--warn)}.mt.warn .bar i{background:var(--warn)}
+.mt.bad{background:var(--bad-bg);border-color:#f0b9b9}.mt.bad .v{color:var(--bad)}.mt.bad .bar i{background:var(--bad)}
+.mt.na{background:var(--na-bg);border-color:#d5d9df}.mt.na .v{color:var(--na)}.mt.na .bar i{background:var(--na)}
+.chk{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;margin-top:1px}
+.chk.ok{background:var(--ok-bg);border-color:#bfe3cc}.chk.ok .dot{background:var(--ok)}
+.chk.warn{background:var(--warn-bg);border-color:#f1d49b}.chk.warn .dot{background:var(--warn)}
+.chk.bad{background:var(--bad-bg);border-color:#f0b9b9}.chk.bad .dot{background:var(--bad)}
+.chk.na{background:var(--na-bg);border-color:#d5d9df}.chk.na .dot{background:var(--na)}
+.chk .t{display:block;font-size:14px;font-weight:700}
+.chk p{margin:1px 0 0;font-size:12.8px;color:#39414a}
+.chk small{color:var(--mute)}
+.est{font-size:10.5px;background:#fff;border:1px solid #c9cfd6;color:#5d666e;border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+svg.sec{width:100%;height:auto;display:block}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:650;padding:8px 0}
+table.data{width:100%;border-collapse:collapse;font-size:12.8px}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+table.data th{color:var(--mute);font-weight:600}
+.tag{font-size:10.5px;border-radius:999px;padding:1px 7px;font-weight:650}
+.tag.m{background:var(--ok-bg);color:var(--ok)}.tag.e{background:var(--warn-bg);color:var(--warn)}.tag.p{background:var(--na-bg);color:var(--na)}
+footer{margin:20px 0 28px;font-size:12px;color:var(--mute)}
+footer b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img class="logo" alt="Grupo Pomiglio" src="data:image/png;base64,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">
+  <div class="client"><small>Simulación preparada para</small><strong id="clientName">Cliente</strong></div>
+  <img class="hc" alt="HANGCHA" src="data:image/png;base64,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">
+</div></header>
+<div class="banner"><div class="wrap"><b>Simulación ilustrativa.</b> Muestra de forma visual cómo operarían los equipos en el depósito, con las medidas del relevamiento. No reemplaza la validación técnica: valen las fichas técnicas del fabricante.</div></div>
+
+<main class="wrap">
+  <h1>Operación de los equipos en los racks penetrables</h1>
+  <p class="lead" id="lead"></p>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>1 · Elegí el equipo</h2>
+    <div class="seg" id="eqSeg"></div>
+    <div class="ctrls">
+      <label>Bloque de racks<select id="selSide"></select></label>
+      <label>Carril<select id="selLane"></select></label>
+      <label>Posición del pallet<select id="selLevel"></select></label>
+      <label>Vista<select id="selView"><option value="racks">Zona de racks</option><option value="full">Galpón completo</option></select></label>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><h2 id="topTitle">Vista 2D desde arriba</h2>
+        <div class="tog" role="group" aria-label="Cambiar vista"><button type="button" id="tg2d" aria-pressed="true">2D</button><button type="button" id="tg3d" aria-pressed="false">3D</button></div></div>
+      <div class="cv" id="cvTopWrap"><canvas id="cvTop" aria-label="Vista desde arriba del depósito"></canvas>
+        <div class="hud"><span class="hudPhase">—</span><span class="clr hudClr">—</span></div></div>
+      <div class="cv" id="cv3dWrap" hidden><canvas id="cv3d" aria-label="Vista 3D del depósito"></canvas>
+        <div class="hud"><span class="hudPhase">—</span><span class="clr hudClr">—</span></div>
+        <div class="msg3d" id="msg3d">Cargando vista 3D…</div></div>
+      <div class="ctrls" id="ctrl3d" hidden>
+        <button class="btn" type="button" data-cam="iso">Isométrica</button>
+        <button class="btn" type="button" data-cam="top">Desde arriba</button>
+        <button class="btn" type="button" data-cam="lane">Dentro del carril</button>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="chkFollow"> Seguir al equipo</label>
+      </div>
+      <p class="note" id="hint3d" hidden>Arrastrá con un dedo para girar, pellizcá para acercar y arrastrá con dos dedos para mover. En PC: arrastrar, rueda y Mayús + arrastrar.</p>
+      <div class="ctrls">
+        <button class="btn primary" id="btnPlay" type="button">Pausa</button>
+        <button class="btn" id="btnRestart" type="button">Reiniciar</button>
+        <label>Velocidad<input type="range" id="rngSpeed" min="0.4" max="3" step="0.1" value="1"></label>
+      </div>
+      <div class="legend"><span><i style="background:#25a45f"></i>Equipo</span><span><i style="background:#c99a62"></i>Pallets</span><span><i style="background:rgba(11,122,59,.25)"></i>Recorrido barrido</span><span><i style="background:#e8741d"></i>Nervios del rack</span></div>
+    </section>
+
+    <div style="display:grid;gap:14px">
+      <section class="card" id="cuts3d" hidden>
+        <h2>Cortes en vivo · lo que sobra y lo que falta</h2>
+        <div id="cutsBody">
+          <figure class="cut"><figcaption>Corte frontal · ancho en la boca del carril</figcaption><canvas id="cvCutF" aria-label="Corte frontal del carril con el equipo"></canvas></figure>
+          <figure class="cut"><figcaption>Corte lateral · alturas y nervios (el camión se mueve igual que en la simulación)</figcaption><canvas id="cvCutS" aria-label="Corte lateral del carril con el equipo"></canvas></figure>
+        </div>
+        <div class="meters" id="meters"></div>
+        <p class="note">Valores en milímetros, medidos en cada instante del recorrido sobre el modelo con las medidas de la ficha y del relevamiento. “Sobra” = holgura por encima del criterio recomendado; “falta” = cuánto habría que ganar para llegar a él. Simulación ilustrativa.</p>
+      </section>
+      <section class="card" id="card2dSide">
+        <h2>Corte lateral · alturas (mm)</h2>
+        <div class="cv"><canvas id="cvSide" aria-label="Corte lateral del carril"></canvas></div>
+      </section>
+      <section class="card" id="card2dFront">
+        <h2>Corte frontal · ancho en el carril</h2>
+        <div id="secFront"></div>
+      </section>
+      <section class="card">
+        <h2>Verificaciones</h2>
+        <div class="checks" id="checks"></div>
+        <p class="note">Verde: cumple. Ámbar: justo o a tener en cuenta. Rojo: no cumple. Gris: dato pendiente de medir.</p>
+      </section>
+    </div>
+  </div>
+
+  <details class="card" id="dataDetails">
+    <summary>Datos utilizados en la simulación</summary>
+    <div id="dataTable" style="overflow:auto"></div>
+  </details>
+
+  <footer>
+    <b>Aviso.</b> Simulación ilustrativa con fines de presentación. Las medidas del depósito provienen del relevamiento de Grupo Pomiglio; los valores marcados como “estimado” son supuestos a confirmar. Las dimensiones de los equipos son las de las fichas técnicas HANGCHA. La capacidad real de carga a cada altura debe verificarse en la tabla de capacidades del fabricante.
+  </footer>
+</main>
+<script>
+"use strict";
+/* =====================================================================
+   DATOS DE LA SIMULACIÓN  (todas las medidas en MILÍMETROS)
+   ---------------------------------------------------------------------
+   Para otro cliente o para sumar un equipo: cambiá solo los números y
+   textos de este objeto. No hace falta tocar el código de abajo.
+   - "fuente" indica de dónde sale cada dato del depósito:
+        medido    = tomado en el relevamiento
+        estimado  = supuesto (croquis / criterio) a confirmar
+        pendiente = todavía sin dato (la verificación queda en gris)
+   - "estimados" en cada equipo lista los campos que NO salen de la ficha.
+   ===================================================================== */
+const DATA = {
+
+  // ---------- Presentación ----------
+  cliente: "Lácteos La Ramada",
+  fecha: "Diciembre 2026",
+
+  // ---------- Depósito: racks penetrables (drive-in) ----------
+  deposito: {
+    pasillo: 4400,            // ancho del pasillo entre las puntas de los dos bloques de racks
+    anchoCarril: 1400,        // ancho libre entre columnas de cada carril
+    alturaNervios: [1860, 3720], // altura de los nervios (apoyo de pallet): 1.º a 1.860 y 2.º a 1.860 más. Posiciones = piso + 2 nervios
+    alturaVigaEntrada: null,  // altura libre de la viga de entrada del carril. null = pendiente de medir
+    carrilesPorBloque: 4,     // cantidad de carriles (filas) de cada bloque
+    profundidad: 6000,        // fondo de cada bloque, desde la boca del carril hasta el final
+    espesorColumna: 120,      // espesor de la columna / línea de columnas entre carriles
+    palletsGuardados: {       // pallets ya guardados en cada carril, contados desde el fondo (L = bloque izquierdo, R = derecho)
+      L: [3, 2, 4, 3],
+      R: [4, 3, 2, 5]
+    },
+    fuente: { pasillo: "medido", anchoCarril: "medido", alturaNervios: "medido", alturaVigaEntrada: "pendiente",
+              carrilesPorBloque: "estimado", profundidad: "estimado", espesorColumna: "estimado", palletsGuardados: "estimado" }
+  },
+
+  // ---------- Galpón (valores aproximados, fáciles de cambiar) ----------
+  galpon: {
+    largoZonaCarga: 18000,    // largo del galpón de donde vienen los pallets (hasta la pared con la puerta)
+    margenFrente: 2500,       // espacio entre la pared de la puerta y el primer carril
+    margenFondo: 2500,        // espacio entre el último carril y la pared del fondo
+    anchoPuerta: 4400,        // ancho de la puerta de conexión entre galpones (centrada con el pasillo)
+    palletsARetirar: [ { x: 2500, y: 3000 }, { x: 2500, y: 7500 } ], // ubicación orientativa de los pallets a retirar (mm desde la esquina)
+    fuente: { largoZonaCarga: "estimado", margenFrente: "estimado", margenFondo: "estimado", anchoPuerta: "estimado", palletsARetirar: "estimado" }
+  },
+
+  // ---------- Pallet ----------
+  pallet: {
+    ancho: 1200,              // dimensión que queda atravesada al carril (apoya sobre los nervios)
+    largo: 1000,              // dimensión en el sentido de marcha (entran las horquillas)
+    alto: 1000,               // alto con la carga (solo para el dibujo)
+    peso: null,               // kg aproximados. null = pendiente
+    fuente: { ancho: "estimado", largo: "estimado", alto: "estimado", peso: "pendiente" }
+  },
+
+  // ---------- Criterios de verificación (editables) ----------
+  criterios: {
+    margenLateralOk: 100,     // mm por lado: igual o mayor = verde
+    margenLateralJusto: 50,   // mm por lado: entre este valor y el anterior = ámbar; menor = rojo
+    holguraPasilloOk: 300,    // mm que debe sobrar entre el Ast del fabricante y el pasillo = verde
+    holguraGiroOk: 150,       // mm mínimos libres durante el giro simulado = verde (la mitad = ámbar)
+    holguraDeposito: 150,     // mm que se levanta el pallet por encima del nervio antes de apoyarlo
+    alturaTraslado: 300,      // mm de altura de las horquillas al circular
+    mostrarPasoBajoPrimeraPosicion: true // muestra el chequeo informativo mástil plegado vs 1.ª posición
+  },
+
+  // ---------- Equipos (valores de las fichas técnicas HANGCHA, torre triplex de 4,5 m) ----------
+  equipos: [
+    {
+      id: "xe18", nombre: "Autoelevador eléctrico 1,8 t", modelo: "HANGCHA CPD18-XEY2-SI", ruedas: 4,
+      torre: "Triplex libre 4,5 m",
+      largo: 3150, ancho: 1126,
+      mastilPlegado: 2110, mastilExtendido: 5194, elevacionMax: 4500,
+      radioGiro: 2035, ast: 3645,            // ast = pasillo mínimo para pallet 1.000 × 1.200 cruzado
+      largoHastaHorquillas: 2235,            // largo desde la parte trasera hasta la cara de las horquillas
+      distEjeHorquillas: 410,                // desde el eje motriz hasta la cara de las horquillas
+      largoHorquilla: 920, alturaProtector: 2155,
+      ruedaDelantera: 620, ruedaTrasera: 450,   // diámetros aproximados (mm) para el modelo 3D (según medida de cubierta)
+      estimados: []
+    },
+    {
+      id: "tri18", nombre: "Triciclo eléctrico 1,8 t", modelo: "HANGCHA CPDS18-XCY2G-SI", ruedas: 3,
+      torre: "Triplex libre 4,5 m",
+      largo: 2754, ancho: 1080,
+      mastilPlegado: 1988, mastilExtendido: 5072, elevacionMax: 4500,
+      radioGiro: 1470, ast: 3080,
+      largoHastaHorquillas: 1834, distEjeHorquillas: 410,
+      largoHorquilla: 920, alturaProtector: 2100,
+      ruedaDelantera: 480, ruedaTrasera: 400,   // diámetros aproximados tomados de las fotos (solo dibujo)
+      estimados: ["mastilPlegado", "mastilExtendido", "ast", "largoHastaHorquillas", "distEjeHorquillas", "largoHorquilla", "alturaProtector"] // pedir a fábrica
+    },
+    {
+      id: "xe25", nombre: "Autoelevador eléctrico 2,5 t", modelo: "HANGCHA CPD25-XEY2-SI", ruedas: 4,
+      torre: "Triplex libre 4,5 m",
+      largo: 3570, ancho: 1225,
+      mastilPlegado: 2114, mastilExtendido: 5239, elevacionMax: 4500,
+      radioGiro: 2200, ast: 3863,
+      largoHastaHorquillas: 2500, distEjeHorquillas: 462.5,
+      largoHorquilla: 1070, alturaProtector: 2165,
+      ruedaDelantera: 740, ruedaTrasera: 560,
+      estimados: []
+    }
+  ]
+};
+
+/* =====================================================================
+   A PARTIR DE ACÁ ES EL CÓDIGO (no hace falta modificarlo)
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const m = v => v / 1000;
+const NF = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+const fmt = n => NF.format(Math.round(n + 1e-6));   // el epsilon evita que 87,5 salga como 87 por error de coma flotante
+const PI = Math.PI;
+const ease = u => u * u * (3 - 2 * u);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- Geometría del depósito (en metros, eje y hacia abajo como en el croquis) ---------- */
+function buildGeometry() {
+  const d = DATA.deposito, g = DATA.galpon, p = DATA.pallet;
+  const depth = m(d.profundidad), aisle = m(d.pasillo), clear = m(d.anchoCarril), colT = m(d.espesorColumna);
+  const n = d.carrilesPorBloque, pitch = clear + colT;
+  const W = depth * 2 + aisle, Hu = m(g.largoZonaCarga);
+  const yB0 = Hu + m(g.margenFrente), blockLen = n * pitch + colT, Hend = yB0 + blockLen + m(g.margenFondo);
+  const xL = depth, xR = depth + aisle, cx = depth + aisle / 2, doorW = m(g.anchoPuerta);
+  const walls = [];
+  for (const side of ["L", "R"]) {
+    const x0 = side === "L" ? 0 : xR, x1 = side === "L" ? xL : W;
+    for (let k = 0; k <= n; k++) walls.push({ x0, x1, y0: yB0 + k * pitch, y1: yB0 + k * pitch + colT, kind: "col" });
+  }
+  walls.push({ x0: -0.3, x1: 0, y0: Hu - 0.3, y1: Hend + 0.3, kind: "wall" });             // pared izquierda
+  walls.push({ x0: W, x1: W + 0.3, y0: Hu - 0.3, y1: Hend + 0.3, kind: "wall" });          // pared derecha
+  walls.push({ x0: -0.3, x1: W + 0.3, y0: Hend, y1: Hend + 0.3, kind: "wall" });           // pared del fondo
+  walls.push({ x0: -0.3, x1: cx - doorW / 2, y0: Hu - 0.3, y1: Hu, kind: "wall" });        // pared con puerta (izq.)
+  walls.push({ x0: cx + doorW / 2, x1: W + 0.3, y0: Hu - 0.3, y1: Hu, kind: "wall" });     // pared con puerta (der.)
+  return {
+    depth, aisle, clear, colT, n, pitch, W, Hu, yB0, blockLen, Hend, xL, xR, cx, doorW, walls,
+    laneY: i => yB0 + colT + i * pitch + clear / 2,
+    levels: [0].concat(d.alturaNervios.map(m)),
+    maxStored: Math.floor(depth / m(p.largo)) - 1
+  };
+}
+
+/* ---------- Parámetros del equipo ---------- */
+function truckParams(eq) {
+  const w = m(eq.ancho), l2 = m(eq.largoHastaHorquillas), xf = m(eq.distEjeHorquillas), fl = m(eq.largoHorquilla), Wa = m(eq.radioGiro);
+  const Lr = l2 - xf;                                   // desde el eje motriz hasta la parte trasera
+  let r = Math.sqrt(Math.max(Wa * Wa - Lr * Lr, 0)) - w / 2; // radio del eje motriz con el giro mínimo del fabricante (Wa)
+  r = Math.max(r, 0.15);
+  return { w, Lr, xf, fl, Wa, r, wheels: eq.ruedas };
+}
+
+/* ---------- Poses, arcos y huella ---------- */
+function arcPose(p0, th0, r, turn, phi) { // turn: +1 giro a la derecha, -1 a la izquierda (eje y hacia abajo)
+  const rn = { x: -Math.sin(th0), y: Math.cos(th0) };
+  const cx = p0.x + turn * r * rn.x, cy = p0.y + turn * r * rn.y;
+  const th = th0 + turn * phi, rn1 = { x: -Math.sin(th), y: Math.cos(th) };
+  return { x: cx - turn * r * rn1.x, y: cy - turn * r * rn1.y, th };
+}
+function footprintPts(tp, pose, loaded) {
+  const c = Math.cos(pose.th), s = Math.sin(pose.th), pts = [];
+  const rect = (u0, u1, hw) => {
+    for (let u = u0; u <= u1 + 1e-9; u += 0.12) { pts.push([u, -hw], [u, hw]); }
+    for (let v = -hw; v <= hw + 1e-9; v += 0.12) { pts.push([u0, v], [u1, v]); }
+  };
+  rect(-tp.Lr, tp.xf, tp.w / 2);
+  rect(tp.xf, tp.xf + tp.fl, Math.min(tp.w / 2, 0.5));
+  if (loaded) rect(tp.xf, tp.xf + m(DATA.pallet.largo), m(DATA.pallet.ancho) / 2);
+  return pts.map(([u, v]) => ({ x: pose.x + u * c - v * s, y: pose.y + u * s + v * c }));
+}
+function ptRectDist(px, py, r) {
+  const dx = Math.max(r.x0 - px, 0, px - r.x1), dy = Math.max(r.y0 - py, 0, py - r.y1);
+  if (dx > 0 || dy > 0) return Math.hypot(dx, dy);
+  return -Math.min(px - r.x0, r.x1 - px, py - r.y0, r.y1 - py);
+}
+function minClear(tp, poses, loaded, floor) { // holgura mínima (m) entre la huella y las columnas/paredes; corta antes si ya es peor que "floor"
+  let best = 1e9;
+  for (const ps of poses) {
+    const pts = footprintPts(tp, ps, loaded);
+    const near = GEO.walls.filter(w => w.x1 > ps.x - 3.4 && w.x0 < ps.x + 3.4 && w.y1 > ps.y - 3.4 && w.y0 < ps.y + 3.4);
+    for (const q of pts) for (const w of near) { const d = ptRectDist(q.x, q.y, w); if (d < best) best = d; }
+    if (floor !== undefined && best < floor) return best;
+  }
+  return best;
+}
+function clearNow(tp, pose, loaded) { return minClear(tp, [pose], loaded); }
+
+/* ---------- Plan de la maniobra ---------- */
+const sel = { eq: 0, side: "L", lane: 1, level: 2, view: "racks" };
+let GEO, PLAN;
+
+function storedCount() {
+  const arr = DATA.deposito.palletsGuardados[sel.side] || [];
+  return clamp(arr[sel.lane % Math.max(arr.length, 1)] ?? 0, 0, GEO.maxStored);
+}
+function scanBest(lo, hi, evalFn) { // búsqueda del valor que maximiza la holgura: primero paso grueso y luego fino
+  let best = { mc: -1e9, v: lo };
+  for (let v = lo; v <= hi + 1e-9; v += 0.1) { const mc = evalFn(v, best.mc); if (mc > best.mc) best = { mc, v }; }
+  const a = Math.max(lo, best.v - 0.1), b = Math.min(hi, best.v + 0.1);
+  for (let v = a; v <= b + 1e-9; v += 0.02) { const mc = evalFn(v, best.mc); if (mc > best.mc) best = { mc, v }; }
+  return best;
+}
+function buildPlan() {
+  const eq = DATA.equipos[sel.eq], tp = truckParams(eq), side = sel.side, pal = DATA.pallet, cr = DATA.criterios;
+  const th0 = PI / 2, turn = side === "L" ? 1 : -1, yi = GEO.laneY(sel.lane), ya0 = yi - tp.r, yStart = GEO.Hu - 5.0;
+  // 1) Entrada al carril: se busca la posición de giro con más holgura
+  const bestA = scanBest(GEO.xL + 0.25, GEO.xR - 0.25, (xa, fl) => {
+    const poses = [];
+    for (let y = ya0 - 3; y <= ya0 + 1e-9; y += 0.3) poses.push({ x: xa, y, th: th0 });
+    for (let k = 0; k <= 10; k++) poses.push(arcPose({ x: xa, y: ya0 }, th0, tp.r, turn, (PI / 2) * k / 10));
+    return minClear(tp, poses, true, fl);
+  });
+  const best = { mc: bestA.mc, xa0: bestA.v };
+  const A0 = { x: best.xa0, y: ya0, th: th0 }, A1 = arcPose(A0, th0, tp.r, turn, PI / 2);
+  // 2) Posición de depósito
+  const nSt = storedCount(), L = m(pal.largo);
+  const cX = side === "L" ? (nSt + 0.5) * L : GEO.W - (nSt + 0.5) * L;
+  const xd = side === "L" ? cX + tp.xf + L / 2 : cX - (tp.xf + L / 2);
+  const thIn = A1.th;
+  // 3) Salida: retroceso hasta xe y giro hacia la puerta
+  const exitTurn = side === "L" ? 1 : -1;
+  const lo = side === "L" ? GEO.xL + 0.1 : GEO.xL + 0.5, hi = side === "L" ? GEO.xR - 0.5 : GEO.xR - 0.1;
+  const bestEs = scanBest(lo, hi, (xe, fl) => {
+    const poses = [];
+    for (let k = 0; k <= 10; k++) poses.push(arcPose({ x: xe, y: yi }, thIn, tp.r, exitTurn, (PI / 2) * k / 10));
+    const e = arcPose({ x: xe, y: yi }, thIn, tp.r, exitTurn, PI / 2);
+    for (let y = e.y; y >= yStart; y -= 0.4) poses.push({ x: e.x, y, th: e.th });
+    return minClear(tp, poses, false, fl);
+  });
+  const bestE = { mc: bestEs.mc, xe: bestEs.v };
+  const B0 = { x: bestE.xe, y: yi, th: thIn }, B1 = arcPose(B0, thIn, tp.r, exitTurn, PI / 2);
+  // 4) Alturas (m)
+  const railH = GEO.levels[sel.level], hCarry = m(cr.alturaTraslado), hT = railH + m(cr.holguraDeposito), hAfter = Math.max(railH - 0.08, 0);
+  // 5) Línea de tiempo
+  const sp = { approach: 1.6, turn: 1.0, lane: 1.0, lift: 0.6, lower: 0.5, rev: 1.0 };
+  const steps = [];
+  const line = (p0, th, len, u, dir) => ({ x: p0.x + dir * len * u * Math.cos(th), y: p0.y + dir * len * u * Math.sin(th), th });
+  const lenApp = ya0 - yStart;
+  steps.push({ name: "Entrando al pasillo", dur: lenApp / sp.approach, f: u => ({ ...line({ x: A0.x, y: yStart }, th0, lenApp, ease(u), 1), fork: hCarry, load: "carry" }) });
+  steps.push({ name: "Girando hacia el carril", dur: (PI / 2) / sp.turn, f: u => ({ ...arcPose(A0, th0, tp.r, turn, (PI / 2) * ease(u)), fork: hCarry, load: "carry" }) });
+  // El pallet se eleva ANTES de entrar al carril (en el pasillo, ya alineado con el carril); dentro del rack solo se avanza y se apoya
+  const durLift = Math.max(Math.abs(hT - hCarry) / sp.lift, 0.4);
+  steps.push({ name: hT > hCarry ? "Elevando el pallet frente al carril" : "Ajustando altura frente al carril", dur: durLift, f: u => ({ ...A1, fork: hCarry + (hT - hCarry) * ease(u), load: "carry" }) });
+  const lenIn = Math.abs(xd - A1.x), durIn = lenIn / sp.lane;
+  steps.push({ name: hT > hCarry ? "Entrando al carril con el pallet elevado" : "Entrando al carril", dur: durIn, f: u => ({ ...line(A1, thIn, lenIn, ease(u), 1), fork: hT, load: "carry" }) });
+  steps.push({ name: "Depositando el pallet", dur: (hT - hAfter) / sp.lower + 0.5, f: u => {
+      const fk = hT - (hT - hAfter) * ease(u);
+      return { x: xd, y: yi, th: thIn, fork: fk, load: fk <= railH + 1e-3 ? "placed" : "carry" };
+  } });
+  const lenOut = Math.abs(bestE.xe - xd), durOut = lenOut / sp.rev;
+  steps.push({ name: "Saliendo en retroceso", dur: durOut, f: u => ({ ...line({ x: xd, y: yi }, thIn, lenOut, ease(u), -1), fork: hAfter, load: "placed" }) });
+  // las horquillas se bajan recién afuera del carril, en el pasillo
+  steps.push({ name: "Bajando las horquillas en el pasillo", dur: Math.max(Math.abs(hAfter - hCarry) / sp.lower, 0.4), f: u => ({ ...B0, fork: hAfter + (hCarry - hAfter) * ease(u), load: "placed" }) });
+  steps.push({ name: "Girando en el pasillo", dur: (PI / 2) / sp.turn, f: u => ({ ...arcPose(B0, thIn, tp.r, exitTurn, (PI / 2) * ease(u)), fork: hCarry, load: "placed" }) });
+  const lenLeave = B1.y - yStart;
+  steps.push({ name: "Saliendo hacia el otro galpón", dur: lenLeave / sp.approach, f: u => ({ ...line(B1, B1.th, lenLeave, ease(u), 1), fork: hCarry, load: "placed" }) });
+  let t = 0; for (const s of steps) { s.t0 = t; t += s.dur; }
+  return { tp, eq, steps, total: t, A0, A1, xd, yi, B0, B1, nSt, cX, railH, hT, hCarry, yStart,
+           mcEntry: best.mc, mcExit: bestE.mc, xa0: best.xa0, xe: bestE.xe };
+}
+function stateAt(t) {
+  const st = PLAN.steps;
+  for (let i = 0; i < st.length; i++) {
+    const s = st[i];
+    if (t <= s.t0 + s.dur || i === st.length - 1) {
+      const u = clamp((t - s.t0) / s.dur, 0, 1), r = s.f(u);
+      r.phase = s.name; r.idx = i; return r;
+    }
+  }
+}
+
+/* ---------- Márgenes laterales dentro del carril y estadísticas del recorrido ---------- */
+function laneRange() { return sel.side === "L" ? [0, GEO.xL] : [GEO.xR, GEO.W]; }
+const MAST_HW = 0.39, FORK_HW = 0.38;   // semiancho de torre y de horquillas (aproximado del modelo; el ancho de carrocería/ruedas es el de la ficha)
+function compRects(tp) {
+  const L = m(DATA.pallet.largo), A = m(DATA.pallet.ancho);
+  return { body: [-tp.Lr, tp.xf - 0.2, tp.w / 2], mast: [tp.xf - 0.2, tp.xf, MAST_HW], forks: [tp.xf, tp.xf + tp.fl, FORK_HW], pallet: [tp.xf, tp.xf + L, A / 2] };
+}
+function rectPtsW(pose, u0, u1, hw) {
+  const c = Math.cos(pose.th), s = Math.sin(pose.th), pts = [];
+  for (let u = u0; u < u1; u += 0.15) pts.push([u, -hw], [u, hw]);
+  pts.push([u1, -hw], [u1, hw]);
+  return pts.map(([u, v]) => ({ x: pose.x + u * c - v * s, y: pose.y + u * s + v * c }));
+}
+function latMargins(st) {   // sobrante lateral (m) a cada lado, por componente del EQUIPO (carrocería/ruedas, torre, horquillas) y del pallet, mientras está dentro del carril
+  const [xa, xb] = laneRange(), c = GEO.clear / 2, yi = PLAN.yi, R = compRects(PLAN.tp), out = {};
+  for (const k in R) {
+    if (k === "pallet" && st.load !== "carry") continue;
+    let zmin = 1e9, zmax = -1e9, n = 0;
+    for (const q of rectPtsW(st, R[k][0], R[k][1], R[k][2])) if (q.x > xa + 0.02 && q.x < xb - 0.02) { n++; if (q.y < zmin) zmin = q.y; if (q.y > zmax) zmax = q.y; }
+    if (n) out[k] = { lo: zmin - (yi - c), hi: (yi + c) - zmax, zmin, zmax };
+  }
+  const ks = ["body", "mast", "forks"].filter(k => out[k]);
+  if (!ks.length) return null;
+  const eq = { lo: 1e9, hi: 1e9, zmin: 1e9, zmax: -1e9, keyLo: ks[0], keyHi: ks[0] };
+  for (const k of ks) {
+    if (out[k].lo < eq.lo) { eq.lo = out[k].lo; eq.keyLo = k; } if (out[k].hi < eq.hi) { eq.hi = out[k].hi; eq.keyHi = k; }
+    eq.zmin = Math.min(eq.zmin, out[k].zmin); eq.zmax = Math.max(eq.zmax, out[k].zmax);
+  }
+  out.eq = eq; return out;
+}
+function planStats() {
+  let lat = 1e9, latP = 1e9;
+  for (let t = 0; t <= PLAN.total; t += 0.1) { const l = latMargins(stateAt(t)); if (!l) continue; lat = Math.min(lat, l.eq.lo, l.eq.hi); if (l.pallet) latP = Math.min(latP, l.pallet.lo, l.pallet.hi); }
+  return { lat: lat > 1e8 ? null : lat, latP: latP > 1e8 ? null : latP };
+}
+</script>
+<script>
+/* ---------- Canvas y capas ---------- */
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const cvTop = $("#cvTop"), ctxTop = cvTop.getContext("2d");
+const cvSide = $("#cvSide"), ctxSide = cvSide.getContext("2d");
+let bgTop = null, trail = null, topView = null, lastStamp = null;
+
+function viewBox() {
+  return sel.view === "full"
+    ? { x0: -0.9, y0: -0.9, x1: GEO.W + 0.9, y1: GEO.Hend + 0.9 }
+    : { x0: -0.9, y0: GEO.Hu - 7.6, x1: GEO.W + 0.9, y1: GEO.Hend + 0.9 };
+}
+function sizeCanvases() {
+  const vb = viewBox(), w = $("#cvTopWrap").clientWidth || 360, vw = vb.x1 - vb.x0, vh = vb.y1 - vb.y0;
+  const sc = w / vw, h = Math.round(vh * sc);
+  cvTop.width = Math.round(w * DPR); cvTop.height = Math.round(h * DPR);
+  cvTop.style.height = h + "px";
+  topView = { vb, sc, w, h };
+  const ws = cvSide.parentElement.clientWidth || 360;
+  const sideH = Math.round(ws * (SIDE.yMax - SIDE.yMin) / (SIDE.dMax() - SIDE.dMin()));
+  cvSide.width = Math.round(ws * DPR); cvSide.height = Math.round(sideH * DPR); cvSide.style.height = sideH + "px";
+  bgTop = null; trail = null;
+}
+function setWorld(c, sc, vb) { c.setTransform(DPR * sc, 0, 0, DPR * sc, -vb.x0 * DPR * sc, -vb.y0 * DPR * sc); }
+function px(c, sc, v) { return v / sc; }            // convierte píxeles de pantalla a metros del mundo
+function label(c, sc, str, x, y, size, color, align, weight) {
+  c.save(); c.font = (weight || 600) + " " + size / sc + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+  c.fillStyle = color; c.textAlign = align || "center"; c.textBaseline = "middle"; c.fillText(str, x, y); c.restore();
+}
+function rectFill(c, x0, y0, x1, y1, fill, stroke, lw) {
+  c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.lineWidth = lw || 0.03; c.strokeStyle = stroke; c.stroke(); }
+}
+function drawPalletTop(c, cx, cy, along, across, vertLane) { // pallet visto desde arriba (along = dimensión en sentido del carril)
+  const a = along - 0.06, b = across - 0.06;
+  rectFill(c, cx - a / 2, cy - b / 2, cx + a / 2, cy + b / 2, "#c99a62", "#8a6637", 0.03);
+  c.strokeStyle = "rgba(138,102,55,.6)"; c.lineWidth = 0.02;
+  for (let i = 1; i < 4; i++) { const xx = cx - a / 2 + a * i / 4; c.beginPath(); c.moveTo(xx, cy - b / 2); c.lineTo(xx, cy + b / 2); c.stroke(); }
+}
+
+/* ---------- Capa estática (depósito) ---------- */
+function drawBG() {
+  bgTop = document.createElement("canvas"); bgTop.width = cvTop.width; bgTop.height = cvTop.height;
+  const c = bgTop.getContext("2d"), { vb, sc } = topView, pal = DATA.pallet, L = m(pal.largo), A = m(pal.ancho);
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, bgTop.width, bgTop.height);
+  setWorld(c, sc, vb);
+  rectFill(c, 0, 0, GEO.W, GEO.Hu, "#f1f2ee"); rectFill(c, 0, GEO.Hu, GEO.W, GEO.Hend, "#eceee9");
+  // bloques de racks
+  for (const side of ["L", "R"]) {
+    const x0 = side === "L" ? 0 : GEO.xR, x1 = side === "L" ? GEO.xL : GEO.W;
+    rectFill(c, x0, GEO.yB0, x1, GEO.yB0 + GEO.blockLen, "#d3d9de");
+    const arr = DATA.deposito.palletsGuardados[side] || [];
+    for (let i = 0; i < GEO.n; i++) {
+      const yc = GEO.laneY(i), ya = yc - GEO.clear / 2, yb = yc + GEO.clear / 2;
+      const isSel = side === sel.side && i === sel.lane;
+      rectFill(c, x0, ya, x1, yb, isSel ? "#d6efde" : "#f7f8f5");
+      rectFill(c, x0, ya, x1, ya + 0.1, "#e8741d"); rectFill(c, x0, yb - 0.1, x1, yb, "#e8741d");   // nervios
+      const nS = isSel ? PLAN.nSt : clamp(arr[i % Math.max(arr.length, 1)] ?? 0, 0, GEO.maxStored);
+      for (let k = 0; k < nS; k++) {
+        const cxp = side === "L" ? (k + 0.5) * L : GEO.W - (k + 0.5) * L;
+        drawPalletTop(c, cxp, yc, L, A);
+      }
+    }
+    for (const w of GEO.walls) if (w.kind === "col" && ((side === "L" && w.x1 <= GEO.xL + 1e-6) || (side === "R" && w.x0 >= GEO.xR - 1e-6))) rectFill(c, w.x0, w.y0, w.x1, w.y1, "#6f7983");
+  }
+  // paredes
+  const wallCol = "#454c54";
+  for (const w of GEO.walls) if (w.kind === "wall") rectFill(c, w.x0, w.y0, w.x1, w.y1, wallCol);
+  rectFill(c, -0.3, -0.3, 0, GEO.Hu, wallCol); rectFill(c, GEO.W, -0.3, GEO.W + 0.3, GEO.Hu, wallCol); rectFill(c, -0.3, -0.3, GEO.W + 0.3, 0, wallCol);
+  // puerta
+  c.save(); c.setLineDash([0.25, 0.18]); c.strokeStyle = "#0b7a3b"; c.lineWidth = 0.09;
+  c.beginPath(); c.moveTo(GEO.cx - GEO.doorW / 2, GEO.Hu - 0.15); c.lineTo(GEO.cx + GEO.doorW / 2, GEO.Hu - 0.15); c.stroke(); c.restore();
+  label(c, sc, "Puerta de conexión", GEO.cx, GEO.Hu - 0.7, 11, "#0b7a3b");
+  // pallets a retirar
+  for (const q of DATA.galpon.palletsARetirar) drawPalletTop(c, m(q.x), m(q.y), A, L);
+  if (sel.view === "full") { label(c, sc, "Pallets a retirar", m(DATA.galpon.palletsARetirar[0].x) + 3.2, m(DATA.galpon.palletsARetirar[0].y), 11, "#6b4e00", "left");
+    label(c, sc, "Galpón 1 · zona de carga", 0.6, GEO.Hu - 1.0, 12, "#5d666e", "left"); }
+  label(c, sc, "Galpón 2 · racks penetrables", 0.6, GEO.Hu + 0.9, 11, "#5d666e", "left");
+  // números de carril
+  for (const side of ["L", "R"]) for (let i = 0; i < GEO.n; i++) {
+    const xx = side === "L" ? GEO.xL + 0.32 : GEO.xR - 0.32, yy = GEO.laneY(i), isSel = side === sel.side && i === sel.lane;
+    c.beginPath(); c.arc(xx, yy, 0.27, 0, PI * 2); c.fillStyle = isSel ? "#0b7a3b" : "#fff"; c.fill(); c.lineWidth = 0.03; c.strokeStyle = "#6f7983"; c.stroke();
+    label(c, sc, String(i + 1), xx, yy + 0.01, 11, isSel ? "#fff" : "#39414a");
+  }
+  // cota del pasillo
+  const ya = GEO.yB0 + GEO.blockLen + 1.1;
+  c.strokeStyle = "#1f2327"; c.lineWidth = 0.04; c.beginPath(); c.moveTo(GEO.xL, ya); c.lineTo(GEO.xR, ya); c.stroke();
+  for (const xx of [GEO.xL, GEO.xR]) { c.beginPath(); c.moveTo(xx, ya - 0.2); c.lineTo(xx, ya + 0.2); c.stroke(); }
+  label(c, sc, "Pasillo " + (DATA.deposito.pasillo / 1000).toLocaleString("es-AR", { minimumFractionDigits: 2 }) + " m", GEO.cx, ya - 0.5, 12, "#1f2327");
+  label(c, sc, "Carriles de 1,40 m de ancho libre", GEO.cx, GEO.yB0 - 0.9, 11, "#5d666e");
+}
+
+/* ---------- Equipo en vista superior ---------- */
+function drawTruckTop(c, pose, tp, load) {
+  c.save(); c.translate(pose.x, pose.y); c.rotate(pose.th);
+  const hw = tp.w / 2, yel = "#25a45f", dk = "#3a3f45";
+  // ruedas
+  const wheel = (u, v, len, wid) => rectFill(c, u - len / 2, v - wid / 2, u + len / 2, v + wid / 2, dk);
+  wheel(0, -hw + 0.06, 0.6, 0.2); wheel(0, hw - 0.06, 0.6, 0.2);
+  if (tp.wheels === 3) wheel(-tp.Lr + 0.45, 0, 0.45, 0.2); else { wheel(-tp.Lr + 0.5, -hw + 0.06, 0.5, 0.18); wheel(-tp.Lr + 0.5, hw - 0.06, 0.5, 0.18); }
+  // carrocería
+  c.beginPath(); c.roundRect ? c.roundRect(-tp.Lr, -hw, tp.Lr + tp.xf - 0.1, tp.w, 0.12) : c.rect(-tp.Lr, -hw, tp.Lr + tp.xf - 0.1, tp.w);
+  c.fillStyle = yel; c.fill(); c.lineWidth = 0.035; c.strokeStyle = "#0f5f36"; c.stroke();
+  rectFill(c, -tp.Lr, -hw, -tp.Lr + 0.55, hw, "#1b8049", "#0f5f36", 0.03);                 // contrapeso
+  rectFill(c, -0.95, -hw + 0.14, tp.xf - 0.55, hw - 0.14, "rgba(255,255,255,.35)", dk, 0.05); // protector del operador
+  rectFill(c, -0.55, -0.2, -0.2, 0.2, "#2b3036");                                           // asiento
+  // mástil y horquillas
+  rectFill(c, tp.xf - 0.12, -0.45, tp.xf + 0.04, 0.45, dk);
+  if (load) { drawPalletRot(c, tp); }
+  const fw = 0.1, off = Math.min(0.3, hw - 0.1);
+  rectFill(c, tp.xf, -off - fw / 2, tp.xf + tp.fl, -off + fw / 2, "#6b7178"); rectFill(c, tp.xf, off - fw / 2, tp.xf + tp.fl, off + fw / 2, "#6b7178");
+  // flecha de sentido
+  c.beginPath(); c.moveTo(0.55, 0); c.lineTo(0.2, -0.17); c.lineTo(0.2, 0.17); c.closePath(); c.fillStyle = "rgba(0,0,0,.45)"; c.fill();
+  c.restore();
+}
+function drawPalletRot(c, tp) {
+  const L = m(DATA.pallet.largo), A = m(DATA.pallet.ancho), cu = tp.xf + L / 2;
+  rectFill(c, cu - (L - 0.06) / 2, -(A - 0.06) / 2, cu + (L - 0.06) / 2, (A - 0.06) / 2, "#c99a62", "#8a6637", 0.03);
+}
+function stampTrail(pose, loaded) {
+  if (!trail) { trail = document.createElement("canvas"); trail.width = cvTop.width; trail.height = cvTop.height; lastStamp = null; }
+  if (lastStamp && Math.hypot(pose.x - lastStamp.x, pose.y - lastStamp.y) < 0.14 && Math.abs(pose.th - lastStamp.th) < 0.06) return;
+  lastStamp = { x: pose.x, y: pose.y, th: pose.th };
+  const c = trail.getContext("2d"), tp = PLAN.tp; setWorld(c, topView.sc, topView.vb);
+  c.save(); c.translate(pose.x, pose.y); c.rotate(pose.th);
+  c.fillStyle = "rgba(11,122,59,.10)"; c.strokeStyle = "rgba(11,122,59,.35)"; c.lineWidth = 0.02;
+  c.beginPath(); c.rect(-tp.Lr, -tp.w / 2, tp.Lr + tp.xf + tp.fl, tp.w); c.fill(); c.stroke();
+  if (loaded) { const L = m(DATA.pallet.largo), A = m(DATA.pallet.ancho); c.beginPath(); c.rect(tp.xf, -A / 2, L, A); c.fill(); c.stroke(); }
+  c.restore();
+}
+
+/* ---------- Vista lateral (corte a lo largo del carril) ---------- */
+const SIDE = { dMin: () => -3.7, dMax: () => GEO.depth + 0.5, yMin: -0.35, yMax: 5.6 };
+function drawSide(st) {
+  const c = ctxSide, W = cvSide.width / DPR, H = cvSide.height / DPR, sc = W / (SIDE.dMax() - SIDE.dMin());
+  const X = d => (d - SIDE.dMin()) * sc, Y = h => (SIDE.yMax - h) * sc;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+  const eq = PLAN.eq, tp = PLAN.tp, pal = DATA.pallet, L = m(pal.largo), depth = GEO.depth, nerv = GEO.levels.slice(1);
+  c.font = "600 11px system-ui,sans-serif"; c.textBaseline = "middle";
+  // zonas
+  c.fillStyle = "#f3f4f1"; c.fillRect(X(SIDE.dMin()), Y(0) - 0, W, H);
+  c.fillStyle = "#eef3f0"; c.fillRect(X(0), 0, X(depth) - X(0), Y(0));
+  c.fillStyle = "#5d666e"; c.textAlign = "left"; c.fillText("Pasillo", X(SIDE.dMin()) + 6, Y(0) - 10);
+  c.textAlign = "right"; c.fillText("Fondo del carril", X(depth) - 6, Y(0) - 10);
+  // columnas del carril (fondo)
+  c.strokeStyle = "#aab3bb"; c.lineWidth = 3;
+  for (let d = 0; d <= depth + 1e-6; d += 2) { c.beginPath(); c.moveTo(X(d), Y(0)); c.lineTo(X(d), Y(nerv[nerv.length - 1] + 1.3)); c.stroke(); }
+  // pallets guardados (desde el fondo) en cada posición
+  const drawPal = (d, base, alpha) => {
+    c.globalAlpha = alpha; const x0 = X(d - L / 2) + 1, wv = L * sc - 2;
+    c.fillStyle = "#c99a62"; c.fillRect(x0, Y(base + 0.14), wv, 0.14 * sc);
+    c.fillStyle = "#e7d3b0"; c.fillRect(x0, Y(base + m(pal.alto)), wv, (m(pal.alto) - 0.14) * sc); c.strokeStyle = "#a88454"; c.lineWidth = 1; c.strokeRect(x0, Y(base + m(pal.alto)), wv, m(pal.alto) * sc);
+    c.globalAlpha = 1;
+  };
+  for (const base of GEO.levels) for (let k = 0; k < PLAN.nSt; k++) drawPal(depth - (k + 0.5) * L, base, 0.9);
+  // nervios
+  c.fillStyle = "#e8741d"; for (const h of nerv) c.fillRect(X(0), Y(h), X(depth) - X(0), 0.1 * sc);
+  // pallet colocado
+  const dC = depth - (PLAN.nSt + 0.5) * L;
+  if (st.load === "placed") drawPal(dC, PLAN.railH, 1);
+  // líneas de referencia
+  const cr = DATA.criterios, dash = (h, color, txt) => {
+    c.save(); c.setLineDash([5, 4]); c.strokeStyle = color; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(SIDE.dMin()), Y(h)); c.lineTo(W, Y(h)); c.stroke(); c.restore();
+    c.fillStyle = color; c.textAlign = "left"; c.fillText(txt, X(SIDE.dMin()) + 6, Y(h) - 8);
+  };
+  dash(m(eq.elevacionMax), "#0b7a3b", "Máx. " + fmt(eq.elevacionMax));
+  dash(PLAN.hT, "#1b6fb3", "Destino + " + fmt(cr.holguraDeposito) + ": " + fmt(PLAN.hT * 1000));
+  dash(m(eq.mastilPlegado), "#b26a00", "Mástil plegado " + fmt(eq.mastilPlegado));
+  if (DATA.deposito.alturaVigaEntrada) dash(m(DATA.deposito.alturaVigaEntrada), "#c62828", "Viga de entrada " + fmt(DATA.deposito.alturaVigaEntrada));
+  c.fillStyle = "#e8741d"; c.textAlign = "right"; nerv.forEach((h, i) => c.fillText("Nervio " + (i + 1) + ": " + fmt(h * 1000), X(depth) - 6, Y(h) + 12));
+  // suelo
+  c.fillStyle = "#6f7983"; c.fillRect(0, Y(0), W, 3);
+  // equipo
+  const dA = sel.side === "L" ? GEO.xL - st.x : st.x - GEO.xR, aligned = [2, 3, 4].includes(st.idx);
+  c.globalAlpha = aligned ? 1 : 0.45;
+  const cx = X(dA), u = v => cx + v * sc, fork = st.fork, H0 = m(eq.mastilPlegado), mastTop = H0 + (m(eq.mastilExtendido) - H0) * (fork / m(eq.elevacionMax));
+  const dk = "#3a3f45";
+  // ruedas
+  c.fillStyle = dk; const wr = 0.34 * sc; c.beginPath(); c.arc(u(0), Y(0.34), wr, 0, PI * 2); c.fill();
+  c.beginPath(); c.arc(u(-tp.Lr + 0.5), Y(0.26), 0.26 * sc, 0, PI * 2); c.fill();
+  // carrocería
+  c.fillStyle = "#25a45f"; c.strokeStyle = "#0f5f36"; c.lineWidth = 1.3;
+  c.beginPath(); c.rect(u(-tp.Lr), Y(1.05), (tp.Lr + tp.xf - 0.1) * sc, 0.8 * sc); c.fill(); c.stroke();
+  c.fillStyle = "#1b8049"; c.fillRect(u(-tp.Lr), Y(1.15), 0.55 * sc, 0.9 * sc); c.strokeRect(u(-tp.Lr), Y(1.15), 0.55 * sc, 0.9 * sc);
+  // protector
+  const gh = m(eq.alturaProtector); c.strokeStyle = dk; c.lineWidth = 2.2;
+  c.beginPath(); c.moveTo(u(tp.xf - 0.35), Y(1.05)); c.lineTo(u(tp.xf - 0.35), Y(gh)); c.lineTo(u(-0.85), Y(gh)); c.lineTo(u(-0.85), Y(1.05)); c.stroke();
+  c.fillStyle = "#2b3036"; c.fillRect(u(-0.7), Y(1.35), 0.5 * sc, 0.3 * sc);
+  // mástil, carro, horquillas, pallet
+  c.fillStyle = dk; c.fillRect(u(tp.xf - 0.14), Y(mastTop), 0.15 * sc, mastTop * sc);
+  c.fillStyle = "#555b62"; c.fillRect(u(tp.xf - 0.02), Y(fork + 0.85), 0.06 * sc, 0.85 * sc);
+  c.fillStyle = "#6b7178"; c.fillRect(u(tp.xf), Y(fork), tp.fl * sc, 0.05 * sc);
+  if (st.load === "carry") {
+    c.fillStyle = "#c99a62"; c.fillRect(u(tp.xf + 0.03), Y(fork + 0.14), (L - 0.03) * sc, 0.14 * sc);
+    c.fillStyle = "#e7d3b0"; c.fillRect(u(tp.xf + 0.03), Y(fork + m(pal.alto)), (L - 0.03) * sc, (m(pal.alto) - 0.14) * sc);
+    c.strokeStyle = "#a88454"; c.lineWidth = 1; c.strokeRect(u(tp.xf + 0.03), Y(fork + m(pal.alto)), (L - 0.03) * sc, m(pal.alto) * sc);
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------- Corte frontal (ancho en el carril) ---------- */
+function renderFront(chk) {
+  const eq = PLAN.eq, d = DATA.deposito, pal = DATA.pallet, k = 0.2, cxm = 180;
+  const cl = d.anchoCarril * k, col = d.espesorColumna * k * 1.6, ew = eq.ancho * k, pw = pal.ancho * k;
+  const x0 = cxm - cl / 2, x1 = cxm + cl / 2, g = 196;
+  const stc = chk.st === "ok" ? "#1b8a4b" : chk.st === "warn" ? "#b26a00" : "#c62828";
+  const marg = Math.round((d.anchoCarril - Math.max(eq.ancho, pal.ancho)) / 2);
+  const effw = Math.max(ew, pw);
+  let s = `<svg class="sec" viewBox="0 0 360 236" role="img" aria-label="Corte frontal del carril">`;
+  s += `<rect x="0" y="0" width="360" height="236" fill="#fff"/>`;
+  s += `<rect x="${x0 - col}" y="20" width="${col}" height="${g - 20}" fill="#7b858f"/><rect x="${x1}" y="20" width="${col}" height="${g - 20}" fill="#7b858f"/>`;
+  const rw = 100 * k;
+  s += `<rect x="${x0}" y="98" width="${rw}" height="5" fill="#e8741d"/><rect x="${x1 - rw}" y="98" width="${rw}" height="5" fill="#e8741d"/>`;
+  s += `<rect x="${cxm - pw / 2}" y="72" width="${pw}" height="26" fill="#e7d3b0" stroke="#a88454"/><rect x="${cxm - pw / 2}" y="98" width="${pw}" height="6" fill="#c99a62" stroke="#8a6637"/>`;
+  s += `<rect x="${cxm - ew / 2}" y="116" width="${ew}" height="${g - 116 - 18}" rx="6" fill="#25a45f" fill-opacity=".92" stroke="#0f5f36" stroke-width="1.5"/>`;
+  s += `<rect x="${cxm - ew / 2 - 5}" y="${g - 52}" width="14" height="34" rx="3" fill="#3a3f45"/><rect x="${cxm + ew / 2 - 9}" y="${g - 52}" width="14" height="34" rx="3" fill="#3a3f45"/>`;
+  s += `<rect x="0" y="${g}" width="360" height="4" fill="#6f7983"/>`;
+  // cotas
+  const ty = 52, arrow = (xa, xb, txt, col) => `<line x1="${xa}" y1="${ty}" x2="${xb}" y2="${ty}" stroke="${col}" stroke-width="1.6"/><line x1="${xa}" y1="${ty - 6}" x2="${xa}" y2="${ty + 6}" stroke="${col}" stroke-width="1.6"/><line x1="${xb}" y1="${ty - 6}" x2="${xb}" y2="${ty + 6}" stroke="${col}" stroke-width="1.6"/><text x="${(xa + xb) / 2}" y="${ty - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${txt}</text>`;
+  s += arrow(x0, cxm - effw / 2, marg + " mm", stc) + arrow(cxm + effw / 2, x1, marg + " mm", stc);
+  s += `<line x1="${x0}" y1="${g + 14}" x2="${x1}" y2="${g + 14}" stroke="#1f2327" stroke-width="1.4"/><text x="${cxm}" y="${g + 30}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2327">Carril: ${fmt(d.anchoCarril)} mm</text>`;
+  s += `<text x="${cxm}" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3b00">Equipo ${fmt(eq.ancho)} mm</text>`;
+  s += `<text x="${cxm}" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6b4e00">Pallet ${fmt(pal.ancho)} mm</text>`;
+  s += `</svg>`;
+  $("#secFront").innerHTML = s + `<p class="note">Margen libre a cada lado del ancho mayor (${eq.ancho > pal.ancho ? "el equipo" : "el pallet"}) contra las columnas del carril.</p>`;
+}
+
+/* ---------- Verificaciones ---------- */
+function computeChecks() {
+  const eq = PLAN.eq, cr = DATA.criterios, d = DATA.deposito, pal = DATA.pallet, out = [];
+  const isEst = f => eq.estimados.includes(f) ? '<span class="est">est.</span>' : "";
+  const effW = Math.max(eq.ancho, pal.ancho), marg = (d.anchoCarril - effW) / 2;
+  const st1 = marg >= cr.margenLateralOk ? "ok" : marg >= cr.margenLateralJusto ? "warn" : "bad";
+  out.push({ id: "ancho", st: st1, t: "Ancho del equipo + margen vs. ancho del carril",
+    p: `Carril ${fmt(d.anchoCarril)} mm · equipo ${fmt(eq.ancho)} mm · pallet ${fmt(pal.ancho)} mm. Sobran <b>${fmt(marg)} mm por lado</b>${eq.ancho > pal.ancho ? "" : " (manda el ancho del pallet)"}.`,
+    s: st1 === "warn" ? "Margen justo: requiere una conducción cuidadosa." : st1 === "bad" ? "El margen es insuficiente." : "" });
+  const sobra = d.pasillo - eq.ast, st2 = sobra >= cr.holguraPasilloOk ? "ok" : sobra >= 0 ? "warn" : "bad";
+  out.push({ id: "ast", st: st2, t: "Giro en el pasillo (Ast) vs. ancho del pasillo",
+    p: `Ast ${fmt(eq.ast)} mm${isEst("ast")} (pallet 1.000 × 1.200) vs. pasillo ${fmt(d.pasillo)} mm. Sobran <b>${fmt(sobra)} mm</b>.`, s: "" });
+  const mc = Math.min(PLAN.mcEntry, PLAN.mcExit) * 1000, st3 = mc >= cr.holguraGiroOk ? "ok" : mc >= cr.holguraGiroOk / 2 ? "warn" : "bad";
+  out.push({ id: "giro", st: st3, t: "Holgura mínima en los giros (simulación)",
+    p: `Con el radio de giro mínimo (${fmt(eq.radioGiro)} mm): cargado al entrar <b>${fmt(PLAN.mcEntry * 1000)} mm</b> · al salir <b>${fmt(PLAN.mcExit * 1000)} mm</b>.${isEst("largoHastaHorquillas")}`,
+    s: "Medido contra columnas y paredes. Valor ilustrativo." });
+  if (d.alturaVigaEntrada == null) out.push({ id: "viga", st: "na", t: "Mástil plegado vs. viga de entrada", p: `Mástil plegado ${fmt(eq.mastilPlegado)} mm${isEst("mastilPlegado")}. Falta medir la altura de la viga de entrada.`, s: "" });
+  else { const sv = d.alturaVigaEntrada - eq.mastilPlegado; out.push({ id: "viga", st: sv >= 0 ? "ok" : "bad", t: "Mástil plegado vs. viga de entrada", p: `Mástil ${fmt(eq.mastilPlegado)} mm vs. viga ${fmt(d.alturaVigaEntrada)} mm. ${sv >= 0 ? "Sobran" : "Faltan"} <b>${fmt(Math.abs(sv))} mm</b>.`, s: "" }); }
+  const need = d.alturaNervios[d.alturaNervios.length - 1] + cr.holguraDeposito, sl = eq.elevacionMax - need;
+  out.push({ id: "elev", st: sl >= 0 ? "ok" : "bad", t: "Elevación vs. último nivel",
+    p: `Se necesitan ${fmt(need)} mm (nervio ${fmt(d.alturaNervios[d.alturaNervios.length - 1])} + ${fmt(cr.holguraDeposito)} de holgura); la torre llega a ${fmt(eq.elevacionMax)} mm. ${sl >= 0 ? "Sobran" : "Faltan"} <b>${fmt(Math.abs(sl))} mm</b>.`, s: "" });
+  if (cr.mostrarPasoBajoPrimeraPosicion) {
+    const h1 = d.alturaNervios[0], ok = eq.mastilPlegado <= h1;
+    out.push({ id: "paso", st: ok ? "ok" : "warn", t: "Paso bajo la 1.ª posición ocupada (informativo)",
+      p: ok ? `Mástil plegado ${fmt(eq.mastilPlegado)} mm: pasa bajo la 1.ª posición (${fmt(h1)} mm).` : `Mástil plegado ${fmt(eq.mastilPlegado)} mm${isEst("mastilPlegado")} vs. 1.ª posición a ${fmt(h1)} mm: el equipo no pasa bajo un pallet ya apoyado en el 1.er nervio.`,
+      s: ok ? "" : "A tener en cuenta en la secuencia de carga del carril." });
+  }
+  out.push({ id: "cap", st: pal.peso == null ? "na" : "na", t: "Capacidad real a la altura de trabajo",
+    p: pal.peso == null ? "Pendiente: peso del pallet. Se verifica con la tabla de capacidades del fabricante para torre de 4,5 m." : `Pallet de ${fmt(pal.peso)} kg: verificar en la tabla de capacidades del fabricante.`, s: "" });
+  return out;
+}
+function renderChecks() {
+  const list = computeChecks(), ico = { ok: "✓", warn: "!", bad: "✕", na: "?" };
+  $("#checks").innerHTML = list.map(c => `<div class="chk ${c.st}"><div class="dot" aria-hidden="true">${ico[c.st]}</div><div><span class="t">${c.t}</span><p>${c.p}</p>${c.s ? `<small>${c.s}</small>` : ""}</div></div>`).join("");
+  renderFront(list[0]);
+}
+
+/* ---------- Tabla de datos ---------- */
+function renderData() {
+  const tag = f => `<span class="tag ${f === "medido" ? "m" : f === "estimado" ? "e" : "p"}">${f}</span>`;
+  const row = (a, v, f) => `<tr><td>${a}</td><td>${v == null ? "—" : v}</td><td>${tag(f)}</td></tr>`;
+  const d = DATA.deposito, g = DATA.galpon, p = DATA.pallet, F = x => x.fuente;
+  let h = `<table class="data"><tr><th>Dato del depósito</th><th>Valor</th><th>Fuente</th></tr>`;
+  h += row("Ancho del pasillo entre racks", fmt(d.pasillo) + " mm", F(d).pasillo) + row("Ancho libre del carril (entre columnas)", fmt(d.anchoCarril) + " mm", F(d).anchoCarril);
+  h += row("Altura de los nervios (1.º y 2.º)", d.alturaNervios.map(fmt).join(" y ") + " mm", F(d).alturaNervios) + row("Altura de la viga de entrada", d.alturaVigaEntrada == null ? null : fmt(d.alturaVigaEntrada) + " mm", F(d).alturaVigaEntrada);
+  h += row("Carriles por bloque", d.carrilesPorBloque, F(d).carrilesPorBloque) + row("Profundidad de cada bloque", fmt(d.profundidad) + " mm", F(d).profundidad);
+  h += row("Largo del galpón de carga", fmt(g.largoZonaCarga) + " mm", F(g).largoZonaCarga) + row("Ancho de la puerta", fmt(g.anchoPuerta) + " mm", F(g).anchoPuerta);
+  h += row("Pallet (ancho × largo)", fmt(p.ancho) + " × " + fmt(p.largo) + " mm", F(p).ancho) + row("Peso del pallet", p.peso == null ? null : fmt(p.peso) + " kg", F(p).peso) + `</table><br>`;
+  h += `<table class="data"><tr><th>Equipo</th><th>Largo</th><th>Ancho</th><th>Mástil plegado</th><th>Elev. máx.</th><th>Radio de giro</th><th>Ast</th></tr>`;
+  for (const e of DATA.equipos) { const c = f => fmt(e[f]) + (e.estimados.includes(f) ? " <span class='tag e'>est.</span>" : ""); h += `<tr><td><b>${e.nombre}</b><br><small>${e.modelo} · ${e.torre}</small></td><td>${c("largo")}</td><td>${c("ancho")}</td><td>${c("mastilPlegado")}</td><td>${c("elevacionMax")}</td><td>${c("radioGiro")}</td><td>${c("ast")}</td></tr>`; }
+  h += `</table><p class="note">Medidas en mm. “Estimado” = no surge de la ficha o del relevamiento y está pendiente de confirmar.</p>`;
+  $("#dataTable").innerHTML = h;
+}
+</script>
+<script>
+/* =====================================================================
+   VISTA 3D (Three.js, se carga recién al tocar "3D")
+   Usa los mismos datos (DATA) y el mismo recorrido (PLAN) que la vista 2D.
+   Mapeo 2D→3D: X = x, Z = y (como en el croquis), Y = altura. Modelos simples, sin física.
+   ===================================================================== */
+const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+let view3d = false, T3 = null;
+
+function start3D() {
+  const msg = $("#msg3d");
+  if (T3 && T3.ready) { msg.hidden = true; size3D(); rebuild3D(); return; }
+  msg.hidden = false; msg.textContent = "Cargando vista 3D…";
+  if (T3 && T3.loading) return;
+  T3 = { ready: false, loading: true };
+  const boot = () => { try { init3D(); } catch (e) { fail3D("Tu navegador no pudo iniciar la vista 3D (WebGL). La vista 2D sigue funcionando."); } };
+  if (window.THREE) return boot();
+  const s = document.createElement("script"); s.src = THREE_URL; s.async = true;
+  s.onload = boot;
+  s.onerror = () => fail3D("No se pudo descargar la vista 3D (¿sin conexión?). Volvé a tocar 3D para reintentar.");
+  document.head.appendChild(s);
+}
+function fail3D(text) { T3 = null; const msg = $("#msg3d"); msg.hidden = false; msg.textContent = text; setTimeout(() => { if (view3d && !T3) setView(false); }, 3500); }
+
+function init3D() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const gl = document.createElement("canvas");   // lienzo WebGL fuera de pantalla: un solo contexto que se copia a los 3 lienzos visibles
+  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: false, powerPreference: "low-power" });
+  renderer.setPixelRatio(dpr); renderer.setClearColor(0xf4f5f2, 1); renderer.setScissorTest(true);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bdb4, 0.95));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-8, 16, 10); scene.add(sun);
+  const mkCam = () => new THREE.OrthographicCamera(-10, 10, 10, -10, 0.05, 300);
+  const cam = mkCam(), camF = mkCam(), camS = mkCam(), camD = mkCam(); camF.layers.enable(1); camS.layers.enable(1); camD.layers.enable(1);   // capa 1: paneles de fondo solo para los cortes
+  const BOX = new THREE.BoxGeometry(1, 1, 1);
+  const CYL = new THREE.CylinderGeometry(1, 1, 1, 18); CYL.rotateX(Math.PI / 2);   // eje del cilindro a lo largo de Z (para ruedas)
+  const mats = {};
+  const mat = (c, o) => { const k = c + (o ? "_" + o : ""); return mats[k] || (mats[k] = o ? new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: c })); };
+  T3 = { ready: true, renderer, gl, dpr, scene, cam, camF, camS, camD, BOX, CYL, mat, world: null, truck: null, odo: null, cutsVisible: false,
+         ctx: { main: $("#cv3d").getContext("2d"), f: $("#cvCutF").getContext("2d"), s: $("#cvCutS").getContext("2d") },
+         cvs: { main: $("#cv3d"), f: $("#cvCutF"), s: $("#cvCutS") }, sz: {}, mkey: "",
+         st: { az: 0.66, el: 0.62, h: 10, tx: 8, ty: 1.2, tz: 14, tw: null, user: false }, follow: false };
+  bindControls3D($("#cv3d"));
+  $("#msg3d").hidden = true;
+  size3D(); fit3D(true); rebuild3D();
+  const ro = new ResizeObserver(() => { if (view3d) size3D(); });
+  ro.observe($("#cv3dWrap")); ro.observe($("#cutsBody"));
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { T3.cutsVisible = es.some(e => e.isIntersecting); }, { rootMargin: "80px" }).observe($("#cuts3d"));
+  else T3.cutsVisible = true;
+  $("#chkFollow").onchange = e => { T3.follow = e.target.checked; };
+  document.querySelectorAll("#ctrl3d [data-cam]").forEach(b => b.onclick = () => { preset3D(b.dataset.cam); if (b.dataset.cam === "iso") T3.st.user = false; });
+}
+
+function size3D() {
+  if (!T3 || !T3.ready) return;
+  const dpr = T3.dpr, wrap = $("#cv3dWrap");
+  const w = Math.max(wrap.clientWidth, 200), h = Math.round(clamp(w * (w < 600 ? 0.95 : 0.62), 320, 620));
+  const wc = Math.max($("#cutsBody").clientWidth, 200);
+  T3.sz = { main: { w, h }, f: { w: wc, h: Math.round(clamp(wc * 0.6, 220, 360)) }, s: { w: wc, h: Math.round(clamp(wc * 0.62, 230, 390)) } };
+  const dw = Math.round(Math.min(190, wc * 0.44)); T3.sz.d = { w: dw, h: Math.round(dw / 1.45) };
+  for (const k in T3.sz) { if (!T3.cvs[k]) continue; const cv = T3.cvs[k], z = T3.sz[k]; cv.width = Math.round(z.w * dpr); cv.height = Math.round(z.h * dpr); cv.style.width = "100%"; cv.style.height = z.h + "px"; }
+  T3.gw = Math.max(w, wc); T3.gh = Math.max(h, T3.sz.f.h, T3.sz.s.h, T3.sz.d.h);
+  T3.renderer.setSize(T3.gw, T3.gh, false);
+  T3.asp = w / h; T3.hpx = h;
+  applyCam3D();
+}
+
+/* ---------- Cámara orbital ---------- */
+function applyCam3D() {
+  const s = T3.st, c = T3.cam, a = T3.asp || 1, d = 80;
+  c.left = -s.h * a; c.right = s.h * a; c.top = s.h; c.bottom = -s.h; c.updateProjectionMatrix();
+  c.position.set(s.tx + d * Math.sin(s.az) * Math.cos(s.el), s.ty + d * Math.sin(s.el), s.tz + d * Math.cos(s.az) * Math.cos(s.el));
+  c.lookAt(s.tx, s.ty, s.tz);
+}
+function boxFit(az, el) {  // zoom y centro para que entre la zona de trabajo completa
+  const g = GEO, H = g.levels[g.levels.length - 1] + m(DATA.pallet.alto) + 0.4, z0 = g.Hu - 4.2, z1 = g.Hend + 0.3;
+  const right = [Math.cos(az), 0, -Math.sin(az)];
+  const fwd = [-Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)];
+  const u = [fwd[1] * right[2] - fwd[2] * right[1], fwd[2] * right[0] - fwd[0] * right[2], fwd[0] * right[1] - fwd[1] * right[0]];
+  // u = fwd × right → apunta hacia arriba en pantalla; se corrige el signo si hace falta
+  const upv = u[1] < 0 ? u.map(v => -v) : u;
+  let mw = 0, mh = 0;
+  const cx = g.W / 2, cy = H / 2, cz = (z0 + z1) / 2;
+  for (const x of [0, g.W]) for (const y of [0, H]) for (const z of [z0, z1]) {
+    const dx = x - cx, dy = y - cy, dz = z - cz;
+    mw = Math.max(mw, Math.abs(dx * right[0] + dz * right[2]));
+    mh = Math.max(mh, Math.abs(dx * upv[0] + dy * upv[1] + dz * upv[2]));
+  }
+  return { h: Math.max(mh * 1.0, mw * 1.0 / (T3.asp || 1.4)), tx: cx, ty: cy, tz: cz };
+}
+function camTarget(name) {
+  const side = sel.side, sg = side === "L" ? 1 : -1;
+  if (name === "top") return { az: 0, el: 1.5, ...boxFit(0, 1.5) };
+  if (name === "lane") return { az: sg * Math.PI / 2, el: 0.32, h: Math.max(3.1, 5.4 / (T3.asp || 1.4)), tx: side === "L" ? GEO.xL - 1.2 : GEO.xR + 1.2, ty: 1.2, tz: GEO.laneY(sel.lane) };
+  const az = sg * 0.66, el = 0.62; return { az, el, ...boxFit(az, el) };
+}
+function preset3D(name, instant) {
+  const to = camTarget(name), s = T3.st;
+  if (instant) { Object.assign(s, to, { tw: null }); applyCam3D(); return; }
+  let da = to.az - s.az; da = Math.atan2(Math.sin(da), Math.cos(da)); to.az = s.az + da;   // giro por el camino corto
+  s.tw = { t0: performance.now(), dur: 650, from: { az: s.az, el: s.el, h: s.h, tx: s.tx, ty: s.ty, tz: s.tz }, to };
+  if (name !== "iso") { s.user = true; }
+  $("#chkFollow").checked = false; T3.follow = false;
+}
+function fit3D(instant) { preset3D("iso", instant); }
+function stepTween3D() {
+  const s = T3.st, tw = s.tw; if (!tw) return;
+  const u = Math.min((performance.now() - tw.t0) / tw.dur, 1), e = ease(u);
+  for (const k of ["az", "el", "h", "tx", "ty", "tz"]) s[k] = tw.from[k] + (tw.to[k] - tw.from[k]) * e;
+  if (u >= 1) s.tw = null;
+}
+function bindControls3D(cv) {
+  const ptrs = new Map(); let lastD = 0, lastMid = null;
+  const s = () => T3.st;
+  const pan = (dx, dy) => {
+    const st = s(), wpp = 2 * st.h / T3.hpx, sinE = Math.max(Math.sin(st.el), 0.3);
+    const rx = Math.cos(st.az), rz = -Math.sin(st.az), fx = -Math.sin(st.az), fz = -Math.cos(st.az);
+    st.tx = clamp(st.tx - rx * dx * wpp + fx * dy * wpp / sinE, -2, GEO.W + 2);
+    st.tz = clamp(st.tz - rz * dx * wpp + fz * dy * wpp / sinE, -2, GEO.Hend + 2);
+  };
+  cv.addEventListener("pointerdown", e => {
+    cv.setPointerCapture(e.pointerId); s().user = true; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: e.button }); s().tw = null;
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; lastD = Math.hypot(a.x - b.x, a.y - b.y); lastMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    cv.style.cursor = "grabbing";
+  });
+  cv.addEventListener("pointermove", e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    const st = s();
+    if (ptrs.size === 1) {
+      if (e.shiftKey || p.btn === 2) pan(dx, dy);
+      else { st.az -= dx * 0.008; st.el = clamp(st.el + dy * 0.006, 0.12, 1.52); }
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (lastD > 0) st.h = clamp(st.h * lastD / Math.max(d, 1), 2.4, 26);
+      if (lastMid) pan(mid.x - lastMid.x, mid.y - lastMid.y);
+      lastD = d; lastMid = mid;
+    }
+  });
+  const up = e => { ptrs.delete(e.pointerId); lastD = 0; lastMid = null; if (!ptrs.size) cv.style.cursor = "grab"; if (ptrs.size === 1) { /* queda un dedo: sigue rotando */ } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", e => { e.preventDefault(); s().tw = null; s().user = true; s().h = clamp(s().h * Math.exp(e.deltaY * 0.0012), 2.4, 26); }, { passive: false });
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+/* ---------- Construcción de la escena ---------- */
+function disposeGroup3D(g) { if (!g) return; T3.scene.remove(g); g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.own) o.geometry.dispose(); }); }
+function rebuild3D() {
+  if (!T3 || !T3.ready || !GEO || !PLAN) return;
+  disposeGroup3D(T3.world);
+  if (T3.truck) { T3.truck.group.traverse(o => { if (o.userData.own) o.geometry.dispose(); }); T3.scene.remove(T3.truck.group); T3.scene.remove(T3.truck.pal); }
+  T3.world = buildWorld3D(); T3.scene.add(T3.world); T3.odo = null; T3.mkey = "";
+  T3.truck = buildTruck3D(PLAN.eq, PLAN.tp); T3.scene.add(T3.truck.group); T3.scene.add(T3.truck.pal);
+  update3D(stateAt(Math.min(tPlay, PLAN.total)));
+  if (!T3.st.user) preset3D("iso", true);   // si el usuario no movió la cámara, se reencuadra con el bloque elegido
+}
+function buildWorld3D() {
+  const { BOX, mat } = T3, g = new THREE.Group(), G = GEO, P = DATA.pallet, L = m(P.largo), A = m(P.ancho), PH = m(P.alto);
+  const add = (c, cx, cy, cz, sx, sy, sz, o) => { const k = new THREE.Mesh(BOX, mat(c, o)); k.position.set(cx, cy, cz); k.scale.set(sx, sy, sz); g.add(k); return k; };
+  const rectBox = (c, x0, y0, x1, y1, h, base, o) => add(c, (x0 + x1) / 2, (base || 0) + h / 2, (y0 + y1) / 2, x1 - x0, h, y1 - y0, o);
+  // pisos
+  rectBox(0xe9ebe6, -0.3, -0.3, G.W + 0.3, G.Hu, 0.04, -0.04);
+  rectBox(0xdfe3dc, -0.3, G.Hu, G.W + 0.3, G.Hend + 0.3, 0.04, -0.04);
+  // paredes bajas (para que no tapen la vista)
+  const wc = 0x454c54;
+  for (const w of G.walls) if (w.kind === "wall") rectBox(wc, w.x0, w.y0, w.x1, w.y1, 1.2);
+  rectBox(wc, -0.3, -0.3, 0, G.Hu, 1.2); rectBox(wc, G.W, -0.3, G.W + 0.3, G.Hu, 1.2); rectBox(wc, -0.3, -0.3, G.W + 0.3, 0, 1.2);
+  // puerta (marco verde + línea en el piso)
+  for (const sg of [-1, 1]) rectBox(0x0b7a3b, G.cx + sg * G.doorW / 2 - 0.06, G.Hu - 0.3, G.cx + sg * G.doorW / 2 + 0.06, G.Hu, 2.4);
+  rectBox(0x0b7a3b, G.cx - G.doorW / 2, G.Hu - 0.3, G.cx + G.doorW / 2, G.Hu, 0.06, 2.4);
+  rectBox(0x0b7a3b, G.cx - G.doorW / 2, G.Hu - 0.09, G.cx + G.doorW / 2, G.Hu + 0.03, 0.02, 0, 0.8);
+  // racks (instanciados)
+  const inst = {};
+  const ib = (c, cx, cy, cz, sx, sy, sz) => (inst[c] = inst[c] || []).push([cx, cy, cz, sx, sy, sz]);
+  const Hr = G.levels[G.levels.length - 1] + PH + 0.35, nPost = Math.ceil(G.depth / 2) + 1;
+  const arrs = DATA.deposito.palletsGuardados;
+  for (const side of ["L", "R"]) {
+    const x0 = side === "L" ? 0 : G.xR, x1 = side === "L" ? G.xL : G.W;
+    for (let k = 0; k <= G.n; k++) {
+      const yc = G.yB0 + k * G.pitch + G.colT / 2;
+      for (let i = 0; i < nPost; i++) ib(0x6f7983, x0 + 0.05 + i * (G.depth - 0.1) / (nPost - 1), Hr / 2, yc, 0.1, Hr, G.colT);
+      ib(0x6f7983, (x0 + x1) / 2, Hr, yc, G.depth, 0.08, G.colT);
+    }
+    for (let i = 0; i < G.n; i++) {
+      const yc = G.laneY(i);
+      for (const sg of [-1, 1]) for (let lv = 1; lv < G.levels.length; lv++) ib(0xe8741d, (x0 + x1) / 2, G.levels[lv] - 0.04, yc + sg * (G.clear / 2 - 0.05), G.depth, 0.08, 0.1);
+      const isSel = side === sel.side && i === sel.lane, arr = arrs[side] || [];
+      const nS = isSel ? PLAN.nSt : clamp(arr[i % Math.max(arr.length, 1)] ?? 0, 0, G.maxStored);
+      for (let k = 0; k < nS; k++) {
+        const cxp = side === "L" ? (k + 0.5) * L : G.W - (k + 0.5) * L;
+        palletInst(ib, cxp, 0, yc, L, A, PH);
+      }
+    }
+  }
+  // pallets a retirar en el galpón de carga
+  for (const pr of DATA.galpon.palletsARetirar || []) palletInst(ib, m(pr.x), 0, m(pr.y), A, L, PH);
+  for (const c in inst) {
+    const arr = inst[c], im = new THREE.InstancedMesh(BOX, mat(+c), arr.length), mx = new THREE.Matrix4();
+    arr.forEach((a, i) => { mx.compose(new THREE.Vector3(a[0], a[1], a[2]), new THREE.Quaternion(), new THREE.Vector3(a[3], a[4], a[5])); im.setMatrixAt(i, mx); });
+    im.instanceMatrix.needsUpdate = true; g.add(im);
+  }
+  // carril elegido (resaltado) y destino del pallet
+  const x0s = sel.side === "L" ? 0 : G.xR, x1s = sel.side === "L" ? G.xL : G.W, yl = G.laneY(sel.lane);
+  rectBox(0x0b7a3b, x0s, yl - G.clear / 2, x1s, yl + G.clear / 2, 0.02, 0.01, 0.22);
+  const ghost = new THREE.Mesh(BOX, mat(0x0b7a3b, 0.28)); ghost.scale.set(L, PH, A); ghost.position.set(PLAN.cX, PLAN.railH + PH / 2, PLAN.yi);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(BOX), new THREE.LineBasicMaterial({ color: 0x0b7a3b })); edges.userData.own = true; ghost.add(edges);
+  g.add(ghost); T3.ghost = ghost;
+  // paneles de fondo solo para los cortes (capa 1): dan contraste y tapan lo que está detrás del carril
+  const pnl = (sx, sy, x, y, z, ry) => { const k = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({ color: 0xeef1ec, side: THREE.DoubleSide })); k.userData.own = true; k.position.set(x, y, z); k.rotation.y = ry; k.layers.set(1); g.add(k); };
+  const mouthX = sel.side === "L" ? G.xL : G.xR, backX = sel.side === "L" ? -0.02 : G.W + 0.02;
+  pnl(7, 6.4, backX, 3.0, yl, Math.PI / 2);                                                    // fondo del carril (corte frontal)
+  const xA = sel.side === "L" ? -0.35 : G.xR - 3.7, xB = sel.side === "L" ? G.xL + 3.7 : G.W + 0.35;
+  const xM = sel.side === "L" ? G.xL : G.xR, xl0 = sel.side === "L" ? xA : xM, xl1 = sel.side === "L" ? xM : xB, xa0 = sel.side === "L" ? xM : xA, xa1 = sel.side === "L" ? xB : xM;
+  pnl(xl1 - xl0, 6.4, (xl0 + xl1) / 2, 3.0, yl - G.clear / 2 - 0.2, 0);                          // fondo del corte lateral (cuerpo del carril)
+  pnl(Math.abs(xa1 - xa0), 7, (xa0 + xa1) / 2, 3.0, yl - 12, 0);                                  // fondo lejano detrás del pasillo (el equipo circula por delante)
+  return g;
+}
+function palletInst(ib, cx, y0, cz, L, A, PH) {  // pallet "tipo europeo" simplificado: patines + tablero + carga
+  for (const z of [-A / 2 + 0.05, 0, A / 2 - 0.05]) ib(0xb48a52, cx, y0 + 0.05, cz + z, L, 0.1, 0.1);
+  ib(0xc9a46b, cx, y0 + 0.12, cz, L, 0.04, A);
+  ib(0xc99a62, cx, y0 + 0.14 + (PH - 0.14) / 2, cz, L - 0.04, PH - 0.14, A - 0.04);
+}
+function labelTex(kind) {  // calcomanías simples: "GRUPO POMIGLIO" (puerta) y "HANGCHA" (mástil)
+  T3.tex = T3.tex || {};
+  if (T3.tex[kind]) return T3.tex[kind];
+  const cv = document.createElement("canvas"), c = cv.getContext("2d");
+  if (kind === "logo") {
+    cv.width = 320; cv.height = 80;
+    c.lineWidth = 9; c.lineCap = "round";
+    c.strokeStyle = "#e0463c"; c.beginPath(); c.arc(40, 40, 22, 0.9, 3.6); c.stroke();
+    c.strokeStyle = "#ffffff"; c.beginPath(); c.arc(40, 40, 22, 3.8, 6.9); c.stroke();
+    c.fillStyle = "#ffffff"; c.textBaseline = "alphabetic";
+    c.font = "600 22px Arial"; c.fillText("GRUPO", 82, 34);
+    c.font = "bold 36px Arial"; c.fillText("POMIGLIO", 82, 68);
+  } else {
+    cv.width = 64; cv.height = 320;
+    c.translate(32, 160); c.rotate(-Math.PI / 2); c.fillStyle = "#ffffff"; c.font = "bold 44px Arial"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("HANGCHA", 0, 0);
+  }
+  const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return (T3.tex[kind] = t);
+}
+function buildTruck3D(eq, tp) {
+  const { BOX, CYL, mat } = T3, P = DATA.pallet, L = m(P.largo), A = m(P.ancho), PH = m(P.alto);
+  const group = new THREE.Group(), body = new THREE.Group(); group.add(body);
+  const GRN = 0x25a45f, GRN2 = 0x1b8049, BLK = 0x1d2023, DK = 0x2b2f33, STEEL = 0xc3c9cf;
+  const add = (par, c, u0, u1, y0, y1, zc, zw, o) => { const k = new THREE.Mesh(BOX, mat(c, o)); k.position.set((u0 + u1) / 2, (y0 + y1) / 2, zc); k.scale.set(u1 - u0, y1 - y0, zw); par.add(k); return k; };
+  const bar = (par, c, p0, p1, t, zc) => { const du = p1[0] - p0[0], dy = p1[1] - p0[1], k = new THREE.Mesh(BOX, mat(c)); k.scale.set(Math.hypot(du, dy), t, t); k.position.set((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, zc); k.rotation.z = Math.atan2(dy, du); par.add(k); return k; };
+  const decal = (par, kind, u, y, z, wd, ht, side) => {
+    const k = new THREE.Mesh(new THREE.PlaneGeometry(wd, ht), new THREE.MeshBasicMaterial({ map: labelTex(kind), transparent: true, depthWrite: false }));
+    k.userData.own = true; k.position.set(u, y, z); if (side < 0) k.rotation.y = Math.PI; par.add(k); return k; };
+  const spin = [], steer = [];
+  const wheel = (u, z, d, wd, tyre, hub, steerA) => {   // rueda con tuercas visibles (para que se note el giro); steerA = distancia al eje motriz si es directriz
+    const piv = new THREE.Group(); piv.position.set(u, d / 2, z); body.add(piv);
+    const g = new THREE.Group(); piv.add(g);
+    const t = new THREE.Mesh(CYL, mat(tyre || 0x2d3033)); t.scale.set(d / 2, d / 2, wd); g.add(t);                       // cubierta
+    const rim = new THREE.Mesh(CYL, mat(0x8a929a)); rim.scale.set(d * 0.31, d * 0.31, wd * 1.04); g.add(rim);            // llanta
+    const h = new THREE.Mesh(CYL, mat(hub || 0x16181a)); h.scale.set(d * 0.17, d * 0.17, wd * 1.08); g.add(h);          // maza
+    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, k = new THREE.Mesh(BOX, mat(0xf2f4f6)); k.scale.set(d * 0.06, d * 0.06, wd * 1.12); k.position.set(Math.cos(a) * d * 0.235, Math.sin(a) * d * 0.235, 0); g.add(k); }
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, k = new THREE.Mesh(BOX, mat(0x1b1d1f)); k.scale.set(d * 0.07, d * 0.05, wd * 1.02); k.position.set(Math.cos(a) * d * 0.47, Math.sin(a) * d * 0.47, 0); k.rotation.z = a; g.add(k); }   // tacos de la cubierta
+    spin.push({ g, r: d / 2 }); if (steerA) steer.push({ piv, a: steerA, target: 0, cur: 0 });
+  };
+  const extrude = (pts, width, bev, c) => {
+    const sh = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1])));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(width - 2 * bev, 0.05), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 1 });
+    g.translate(0, 0, -(width - 2 * bev) / 2); const k = new THREE.Mesh(g, mat(c)); k.userData.own = true; body.add(k); return k; };
+  const w = tp.w, Lr = tp.Lr, xf = tp.xf, fl = tp.fl, H0 = m(eq.mastilPlegado), Hg = m(eq.alturaProtector), tri = eq.ruedas === 3;
+  const dF = m(eq.ruedaDelantera), dR = m(eq.ruedaTrasera);
+  add(body, 0x000000, -Lr, xf + fl, 0.0, 0.012, 0, w, 0.16);   // sombra de apoyo
+
+  {
+    /* ---- Carrocería común (triciclo y 4 ruedas, según fotos reales): perfil lateral extruido (capot trasero redondeado, escalón de piso y guardabarros delantero) ---- */
+    const wb = w - 0.02, bev = 0.04, sk = tri ? 0.34 : 0.28;
+    extrude([[-Lr + 0.14, sk], [-0.55, sk], [-0.30, 0.46], [0.20, 0.46], [0.20, 0.60], [0.0, 0.64], [-0.50, 0.66], [-0.60, 0.80], [-0.68, 0.95],
+             [-Lr + 0.40, 0.98], [-Lr + 0.10, 0.90], [-Lr + 0.02, 0.70], [-Lr + 0.02, sk + 0.1]], wb, bev, GRN);
+        add(body, BLK, -0.52, 0.0, 0.66, 0.72, 0, 0.66);                                     // piso del operador
+    add(body, STEEL, -0.40, -0.12, 0.66, 0.675, wb / 2 - 0.12, 0.16); add(body, STEEL, -0.40, -0.12, 0.66, 0.675, -(wb / 2 - 0.12), 0.16);   // estribos
+    add(body, BLK, -1.22, -0.68, 0.97, 1.12, 0, 0.62);                                   // base del asiento
+    add(body, BLK, -1.14, -0.64, 1.12, 1.22, 0, 0.5);                                    // asiento
+    const bk = add(body, BLK, -1.20, -1.10, 1.18, 1.62, 0, 0.5); bk.rotation.z = 0.12;     // respaldo
+    add(body, BLK, -0.42, -0.08, 0.72, 1.0, 0, 0.36);                                    // consola
+    bar(body, BLK, [-0.30, 0.98], [-0.52, 1.30], 0.04, 0);                               // columna de dirección
+    const sw = new THREE.Group(); sw.position.set(-0.54, 1.32, 0); sw.rotation.z = 0.7; body.add(sw);
+    const swm = new THREE.Mesh(CYL, mat(BLK)); swm.rotation.y = Math.PI / 2; swm.scale.set(0.17, 0.17, 0.025); sw.add(swm);
+    // protector de cabeza: parantes traseros verticales, parantes delanteros curvos, techo con rejilla
+    const zp = 0.41;
+    for (const sg of [-1, 1]) {
+      add(body, BLK, -1.215, -1.145, 0.95, Hg, sg * zp, 0.07);
+      const pts = [[-0.37, Hg - 0.03], [-0.23, 1.74], [-0.16, 1.17], [0.0, 0.64]];
+      for (let i = 0; i < pts.length - 1; i++) bar(body, BLK, pts[i], pts[i + 1], 0.07, sg * zp);
+    }
+    add(body, BLK, -1.25, -0.34, Hg - 0.04, Hg, 0, 0.98);
+    for (let i = 0; i < 4; i++) add(body, 0x8a929a, -1.12 + i * 0.2, -1.06 + i * 0.2, Hg - 0.005, Hg + 0.008, 0, 0.8);
+    add(body, 0xf0a020, -1.26, -1.14, Hg, Hg + 0.12, -0.34, 0.1);                         // baliza ámbar
+    add(body, 0xd02a20, -0.58, -0.50, Hg - 0.08, Hg - 0.04, 0, 0.07);                    // luz roja
+    // ruedas: delanteras de tracción y trasera doble (dirección)
+    wheel(0, w / 2 - 0.13, dF, 0.20); wheel(0, -(w / 2 - 0.13), dF, 0.20);   // las ruedas quedan dentro del ancho del chasis
+    if (tri) { wheel(-(Lr - 0.20), 0.12, dR, 0.14, 0, 0, Lr - 0.20); wheel(-(Lr - 0.20), -0.12, dR, 0.14, 0, 0, Lr - 0.20); }
+    else { wheel(-(Lr - 0.55), w / 2 - 0.115, dR, 0.17, 0, 0, Lr - 0.55); wheel(-(Lr - 0.55), -(w / 2 - 0.115), dR, 0.17, 0, 0, Lr - 0.55); }
+    // calcomanías
+    for (const sg of [1, -1]) decal(body, "logo", -0.86, 0.55, sg * (wb / 2 + 0.003), 0.52, 0.13, sg);
+  }
+
+  /* ---- Mástil de 3 etapas (negro, con travesaño superior y cilindro central) ---- */
+  const E = Math.max(m(eq.mastilExtendido) - H0, 0.5), elev = m(eq.elevacionMax), f0 = 1.4;
+  const mk = (c, u, zs, sz) => zs.map(z => { const k = new THREE.Mesh(BOX, mat(c)); k.position.set(u, 0, z); k.userData.sz = sz; body.add(k); return k; });
+  const rails = [mk(0x16181a, xf - 0.13, [-0.34, 0.34], [0.12, 0.10]), mk(0x24282c, xf - 0.07, [-0.34, 0.34], [0.09, 0.08]), mk(0x33383d, xf - 0.02, [-0.34, 0.34], [0.07, 0.07])];
+  const cyl = mk(0x4a5158, xf - 0.10, [0], [0.07, 0.07]);
+  const topBar = new THREE.Mesh(BOX, mat(0x16181a)); topBar.scale.set(0.12, 0.10, 0.80); body.add(topBar);
+  const midBar = new THREE.Mesh(BOX, mat(0x16181a)); midBar.scale.set(0.10, 0.06, 0.74); body.add(midBar);
+  for (const sg of [1, -1]) decal(body, "hang", xf - 0.13, H0 * 0.55, sg * 0.3951, 0.1, 0.62, sg);
+  const sets = (s) => {
+    rails.forEach((pair, i) => pair.forEach(k => {
+      const hh = i === 0 ? H0 : i === 1 ? H0 - 0.2 : H0 - 0.12, yb = i === 0 ? 0 : i === 1 ? 0.14 + s.ext * 0.5 : 0.12 + s.ext;
+      k.scale.set(k.userData.sz[0], hh, k.userData.sz[1]); k.position.y = yb + hh / 2;
+    }));
+    cyl[0].scale.set(0.07, H0 * 0.6, 0.07); cyl[0].position.y = 0.2 + H0 * 0.3 + s.ext * 0.35;
+    topBar.position.set(xf - 0.13, H0 - 0.04, 0); midBar.position.set(xf - 0.12, 0.9 + s.ext * 0.5, 0);
+  };
+  /* ---- Carro con desplazador lateral y horquillas negras ---- */
+  const carr = new THREE.Group(); carr.position.set(xf, 0, 0); body.add(carr);
+  add(carr, BLK, -0.10, 0.0, 0.0, 0.30, 0, 0.92);                                         // desplazador lateral / carro
+  add(carr, BLK, -0.06, -0.02, 0.30, 1.05, 0.44, 0.04); add(carr, BLK, -0.06, -0.02, 0.30, 1.05, -0.44, 0.04);   // respaldo (parantes)
+  for (const y of [0.45, 0.75, 1.03]) add(carr, BLK, -0.06, -0.02, y - 0.02, y + 0.02, 0, 0.88);               // respaldo (travesaños)
+  for (const sg of [-1, 1]) { add(carr, 0x14161a, 0, fl, 0.0, 0.045, sg * 0.32, 0.12); add(carr, 0x14161a, 0, 0.05, 0.0, 0.55, sg * 0.32, 0.12); }
+  const pal = new THREE.Group();
+  const pm = (c, sx, sy, sz, x, y, z) => { const k = new THREE.Mesh(BOX, mat(c)); k.scale.set(sx, sy, sz); k.position.set(x, y, z); pal.add(k); };
+  for (const z of [-A / 2 + 0.05, 0, A / 2 - 0.05]) pm(0xb48a52, L, 0.1, 0.1, 0, 0.05, z);
+  pm(0xc9a46b, L, 0.04, A, 0, 0.12, 0); pm(0xc99a62, L - 0.04, PH - 0.14, A - 0.04, 0, 0.14 + (PH - 0.14) / 2, 0);
+  const upd = (st) => {
+    const f = st.fork, ext = clamp((f - f0) / Math.max(elev - f0, 0.5), 0, 1) * E;
+    sets({ ext }); carr.position.y = f;
+  };
+  sets({ ext: 0 });
+  return { group, upd, carr, pal, L, xfl: xf, spin, steer };
+}
+
+/* ---------- Actualización por cuadro ---------- */
+function update3D(st) {
+  const tr = T3.truck; if (!tr) return;
+  tr.group.position.set(st.x, 0, st.y); tr.group.rotation.y = -st.th; tr.upd(st);
+  // ruedas: giran según lo recorrido y las traseras se orientan según la curvatura
+  const o = T3.odo;
+  if (o && Math.abs(st.x - o.x) + Math.abs(st.y - o.y) < 1.5) {
+    const ds = (st.x - o.x) * Math.cos(o.th) + (st.y - o.y) * Math.sin(o.th);
+    let dth = st.th - o.th; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
+    if (Math.abs(ds) > 1e-4) {
+      for (const w of tr.spin) w.g.rotation.z -= ds / w.r;
+      const k = dth / ds; for (const sw of tr.steer) sw.target = Math.atan(sw.a * k);
+    }
+  }
+  for (const sw of tr.steer) { sw.cur += (sw.target - sw.cur) * 0.35; sw.piv.rotation.y = clamp(sw.cur, -1.3, 1.3); }
+  T3.odo = { x: st.x, y: st.y, th: st.th };
+  if (st.load === "carry") {
+    if (tr.pal.parent !== tr.carr) { tr.carr.add(tr.pal); }
+    tr.pal.position.set(tr.L / 2 + 0.01, 0.045, 0); tr.pal.rotation.y = 0;
+    if (T3.ghost) T3.ghost.visible = true;
+  } else {
+    if (tr.pal.parent !== T3.scene) { T3.scene.add(tr.pal); }
+    tr.pal.position.set(PLAN.cX, PLAN.railH, PLAN.yi); tr.pal.rotation.y = 0;
+    if (T3.ghost) T3.ghost.visible = false;
+  }
+  if (T3.follow) { const s = T3.st; s.tw = null; s.tx += (st.x - s.tx) * 0.08; s.tz += (st.y - s.tz) * 0.08; }
+}
+function glView(cam, key, o) {   // dibuja una vista en el lienzo WebGL y la copia al lienzo visible
+  o = o || {};
+  const z = T3.sz[key], r = T3.renderer, dpr = T3.dpr, tr = T3.truck;
+  r.setViewport(0, 0, z.w, z.h); r.setScissor(0, 0, z.w, z.h);
+  if (o.split && tr && T3.world) {   // corte: se recorta el mundo (racks, paredes) pero el equipo se dibuja SIEMPRE entero
+    r.clippingPlanes = o.clip ? [o.clip] : [];
+    tr.group.visible = false; tr.pal.visible = false;
+    r.render(T3.scene, cam);
+    r.clippingPlanes = []; tr.group.visible = true; tr.pal.visible = true; T3.world.visible = false;
+    r.autoClear = false; r.render(T3.scene, cam); r.autoClear = true; T3.world.visible = true;
+  } else { r.clippingPlanes = o.clip ? [o.clip] : []; r.render(T3.scene, cam); r.clippingPlanes = []; }
+  const ctx = o.dest || T3.ctx[key], sw = Math.round(z.w * dpr), sh = Math.round(z.h * dpr);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(T3.gl, 0, T3.gl.height - sh, sw, sh, Math.round((o.dx || 0) * dpr), Math.round((o.dy || 0) * dpr), sw, sh);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+function render3D(st, cl) {
+  if (!T3 || !T3.ready) return;
+  const now = performance.now(); T3.ft = T3.ft === undefined ? 16 : T3.ft * 0.9 + Math.min(now - (T3.tl || now), 100) * 0.1; T3.tl = now;
+  stepTween3D(); applyCam3D(); glView(T3.cam, "main");
+  if (T3.cutsVisible && st) {
+    T3.fc = (T3.fc || 0) + 1;
+    if (T3.ft < 36 || T3.fc % 2 === 0) renderCuts3D(st, cl);   // si el equipo es lento, los cortes se redibujan a la mitad de cuadros: la vista principal no se traba
+  }
+}
+
+/* =====================================================================
+   CORTES EN VIVO (frontal y lateral) dibujados con el mismo modelo 3D
+   ===================================================================== */
+const _v = () => (_v.v = _v.v || new THREE.Vector3());
+function pj(cam, z, x, y, zz) { const v = _v().set(x, y, zz).project(cam); return [(v.x + 1) / 2 * z.w, (1 - v.y) / 2 * z.h]; }
+function txt(c, s, x, y, col, align, size) {
+  c.font = "700 " + (size || 12) + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; c.textAlign = align || "center"; c.textBaseline = "middle";
+  const tw = c.measureText(s).width, cw = c.canvas.width / T3.dpr;   // el texto no se sale del lienzo
+  if (align === "left") x = Math.min(x, cw - tw - 4); else if (align === "right") x = Math.max(x, tw + 4); else x = clamp(x, tw / 2 + 4, cw - tw / 2 - 4);
+  c.lineWidth = 3.5; c.strokeStyle = "rgba(255,255,255,.92)"; c.lineJoin = "round"; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y);
+}
+function dimLine(c, x0, y0, x1, y1, col, w) {
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w || 1.6; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  const a = Math.atan2(y1 - y0, x1 - x0), L = 7;
+  for (const [x, y, d] of [[x0, y0, 0], [x1, y1, Math.PI]]) {
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + L * Math.cos(a + d + 0.45), y + L * Math.sin(a + d + 0.45)); c.lineTo(x + L * Math.cos(a + d - 0.45), y + L * Math.sin(a + d - 0.45)); c.closePath(); c.fill();
+  }
+}
+const stCol = { ok: "#1b8a4b", warn: "#b26a00", bad: "#c62828", na: "#6b7480" };
+function latStatus(v) { const cr = DATA.criterios, mm = Math.round(v * 1000 + 1e-6); return mm >= cr.margenLateralOk ? "ok" : mm >= cr.margenLateralJusto ? "warn" : "bad"; }
+
+function renderCuts3D(st, cl) {
+  const G = GEO, yi = PLAN.yi, lat = latMargins(st), sg = sel.side === "L" ? 1 : -1;
+  // ---- corte frontal: se mira a lo largo del carril; se recortan los racks del bloque de enfrente, el equipo se ve siempre ----
+  const xCut = sel.side === "L" ? G.xL : G.xR, zF = T3.sz.f, cF = T3.camF, aF = zF.w / zF.h, hF = 2.95, camX = xCut + sg * 12;
+  cF.left = -hF * aF; cF.right = hF * aF; cF.top = hF; cF.bottom = -hF; cF.near = 0.05; cF.far = 60; cF.updateProjectionMatrix();
+  cF.position.set(camX, 2.35, yi); cF.lookAt(xCut - sg * 10, 2.35, yi); cF.updateMatrixWorld();
+  T3.cutX = xCut; T3.camX = camX;
+  T3.clipF = T3.clipF || new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  if (sel.side === "L") { T3.clipF.normal.set(-1, 0, 0); T3.clipF.constant = G.xR - 0.05; } else { T3.clipF.normal.set(1, 0, 0); T3.clipF.constant = -(G.xL + 0.05); }
+  let c = glView(cF, "f", { split: true, clip: T3.clipF }); drawFrontOverlay(c, st, lat); drawDetail(c, st, lat);
+  // ---- corte lateral: corte longitudinal por el eje del carril (el equipo no se recorta) ----
+  const zS = T3.sz.s, cS = T3.camS, aS = zS.w / zS.h, hS = 2.95;
+  const x0 = sel.side === "L" ? -0.35 : G.xR - 3.7, x1 = sel.side === "L" ? G.xL + 3.7 : G.W + 0.35, cx = (x0 + x1) / 2;
+  const hh = Math.max(hS, (x1 - x0) / 2 / aS);
+  cS.left = -hh * aS; cS.right = hh * aS; cS.top = hh; cS.bottom = -hh; cS.near = 0.1; cS.far = 60; cS.updateProjectionMatrix();
+  cS.position.set(cx, 2.45, yi + 9); cS.lookAt(cx, 2.45, yi); cS.updateMatrixWorld();
+  T3.clipS = T3.clipS || new THREE.Plane(new THREE.Vector3(0, 0, -1), 0); T3.clipS.constant = yi + 0.62;
+  c = glView(cS, "s", { split: true, clip: T3.clipS }); drawSideOverlay(c, st);
+  const nw = performance.now(); if (nw - (T3.tm || 0) > 100) { T3.tm = nw; updateMeters(st, lat, cl); }
+}
+const COMPS = [{ k: "body", name: "Chasis", col: "#1f9a57", row: 0.45 }, { k: "forks", name: "Horquillas", col: "#1b6fb3", row: 1.0 }, { k: "mast", name: "Torre", col: "#3a3f45", row: 1.6 }];
+function mastTopAt(eq, f) { const H0 = m(eq.mastilPlegado), E = Math.max(m(eq.mastilExtendido) - H0, 0.5), el = m(eq.elevacionMax); return H0 + clamp((f - 1.4) / Math.max(el - 1.4, 0.5), 0, 1) * E; }
+function pseudoLat() {   // equipo todavía fuera del carril: márgenes previstos con las medidas del equipo
+  const yi = PLAN.yi, cl = GEO.clear / 2, R = compRects(PLAN.tp), out = {};
+  for (const k of ["body", "mast", "forks"]) { const hw = R[k][2]; out[k] = { lo: cl - hw, hi: cl - hw, zmin: yi - hw, zmax: yi + hw }; }
+  out.eq = { lo: cl - R.body[2], hi: cl - R.body[2], zmin: yi - R.body[2], zmax: yi + R.body[2], keyLo: "body", keyHi: "body" };
+  return out;
+}
+function eqOf(m) {   // márgenes del equipo (chasis, torre, horquillas) a partir de los componentes
+  const e = { lo: 1e9, hi: 1e9, zmin: 1e9, zmax: -1e9, keyLo: "body", keyHi: "body" };
+  for (const k of ["body", "mast", "forks"]) { if (!m[k]) continue; if (m[k].lo < e.lo) { e.lo = m[k].lo; e.keyLo = k; } if (m[k].hi < e.hi) { e.hi = m[k].hi; e.keyHi = k; } e.zmin = Math.min(e.zmin, m[k].zmin); e.zmax = Math.max(e.zmax, m[k].zmax); }
+  return e;
+}
+function fullLat(lat0) {   // lo que todavía no entró al carril se completa con el valor previsto: así los números no saltan al entrar
+  const ps = pseudoLat(); if (!lat0) return { lat: ps, pre: true };
+  const mm = Object.assign({}, ps, lat0); mm.eq = eqOf(mm); return { lat: mm, pre: !lat0.body };
+}
+function stableSide(lat) {   // lado crítico con histéresis: si los dos lados empatan, no se cambia de lado cuadro a cuadro
+  const d = lat.eq.lo - lat.eq.hi; if (T3.sideLo === undefined || Math.abs(d) > 0.004) T3.sideLo = d <= 0; return T3.sideLo;
+}
+function compY(st, k) { return k === "mast" ? 1.6 : k === "forks" ? Math.max(st.fork, 0.35) + 0.03 : 0.45; }
+function drawDetail(c, st, lat0) {   // recuadro de detalle (arriba a la izquierda): distancia EQUIPO ↔ columna ampliada
+  const z = T3.sz.d, cam = T3.camD, G = GEO, yi = PLAN.yi, cl = G.clear / 2, sg = sel.side === "L" ? 1 : -1, ox = 8, oy = 8, lat = fullLat(lat0).lat;
+  const sideLo = stableSide(lat), key = sideLo ? lat.eq.keyLo : lat.eq.keyHi, cm = COMPS.find(q => q.k === key);
+  const sd = { ez: sideLo ? yi - cl : yi + cl, tz: sideLo ? lat[key].zmin : lat[key].zmax, v: sideLo ? lat[key].lo : lat[key].hi };
+  const yT = compY(st, key), zT = (sd.ez + sd.tz) / 2, tn = performance.now();
+  let dS = T3.dsm; if (!dS || Math.abs(dS.z - zT) > 2 || Math.abs(dS.y - yT) > 2) dS = T3.dsm = { y: yT, z: zT, t: tn };
+  const kk = 1 - Math.exp(-Math.min(tn - dS.t, 100) / 90); dS.t = tn; dS.y += (yT - dS.y) * kk; dS.z += (zT - dS.z) * kk;   // la lupa se desplaza suave, sin saltos
+  const yH = dS.y, zm = dS.z, hD = 0.30, aD = z.w / z.h;
+  cam.left = -hD * aD; cam.right = hD * aD; cam.top = hD; cam.bottom = -hD; cam.near = 0.05; cam.far = 60; cam.updateProjectionMatrix();
+  cam.position.set(T3.camX, yH, zm); cam.lookAt(T3.cutX - sg * 10, yH, zm); cam.updateMatrixWorld();
+  glView(cam, "d", { split: true, clip: T3.clipF, dest: c, dx: ox, dy: oy });
+  const P = zz => pj(cam, z, T3.cutX, yH, zz), s = latStatus(sd.v), col = stCol[s], xa = ox + P(sd.ez)[0], xb = ox + P(sd.tz)[0], ym = oy + z.h * 0.58;
+  c.save();
+  c.fillStyle = col; c.globalAlpha = 0.25; c.fillRect(Math.min(xa, xb), ym - 12, Math.abs(xb - xa), 24); c.globalAlpha = 1;
+  dimLine(c, xa, ym, xb, ym, col, 2);
+  c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(xa, ym - 14); c.lineTo(xa, ym + 14); c.moveTo(xb, ym - 14); c.lineTo(xb, ym + 14); c.stroke();
+  txt(c, fmt(sd.v * 1000) + " mm", (xa + xb) / 2, oy + z.h * 0.26, col, "center", 17); txt(c, "por lado", (xa + xb) / 2, oy + z.h * 0.26 + 16, col, "center", 10.5);
+  const outS = xa < xb ? -1 : 1;
+  txt(c, "columna", clamp(xa + outS * 24, ox + 26, ox + z.w - 26), oy + z.h * 0.88, "#39414a", "center", 10);
+  txt(c, cm.k === "body" ? "chasis" : cm.name.toLowerCase(), clamp(xb - outS * 30, ox + 30, ox + z.w - 30), oy + z.h * 0.76, "#39414a", "center", 10);
+  c.strokeStyle = "#1f2327"; c.lineWidth = 2; c.strokeRect(ox, oy, z.w, z.h);
+  c.fillStyle = "rgba(31,35,39,.9)"; c.fillRect(ox, oy + z.h, z.w, 16); c.fillStyle = "#fff"; c.font = "700 10.5px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText("DETALLE · equipo ↔ columna", ox + z.w / 2, oy + z.h + 8.5);
+  const v = k => lat[k] ? fmt(Math.min(lat[k].lo, lat[k].hi) * 1000) : "—";
+  c.fillStyle = "rgba(255,255,255,.95)"; c.fillRect(ox, oy + z.h + 16, z.w, 16); c.strokeRect(ox, oy + z.h + 16, z.w, 16);
+  c.fillStyle = "#1f2327"; c.font = "700 10px system-ui,sans-serif"; c.fillText(`Chasis ${v("body")} · Horq. ${v("forks")} · Torre ${v("mast")}`, ox + z.w / 2, oy + z.h + 24.5);
+  // marca en la vista general de la zona ampliada
+  const Q = (y, zz) => pj(T3.camF, T3.sz.f, T3.cutX, y, zz), q0 = Q(yH + 0.3, Math.min(sd.ez, sd.tz) - 0.12), q1 = Q(yH - 0.3, Math.max(sd.ez, sd.tz) + 0.12);
+  c.setLineDash([3, 3]); c.strokeStyle = "#1f2327"; c.lineWidth = 1.4; c.strokeRect(Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1]), Math.abs(q1[0] - q0[0]), Math.abs(q1[1] - q0[1]));
+  c.restore();
+}
+function drawFrontOverlay(c, st, lat0) {
+  const z = T3.sz.f, cam = T3.camF, G = GEO, yi = PLAN.yi, cl = G.clear / 2, xc = T3.cutX, eq = PLAN.eq, fl = fullLat(lat0), pre = fl.pre, lat = fl.lat;
+  const P = (y, zz) => pj(cam, z, xc, y, zz);
+  c.save();
+  // paredes del carril (caras internas) y cota del ancho libre
+  const [e0x, e0y] = P(0, yi - cl), [e1x] = P(0, yi + cl), [, topY] = P(5.0, yi);
+  c.setLineDash([5, 4]); c.strokeStyle = "rgba(31,35,39,.55)"; c.lineWidth = 1.2;
+  for (const x of [e0x, e1x]) { c.beginPath(); c.moveTo(x, e0y); c.lineTo(x, topY); c.stroke(); }
+  c.setLineDash([]);
+  const [, by] = P(-0.3, yi);
+  dimLine(c, e0x, by, e1x, by, "#1f2327", 1.4);
+  const tot = DATA.deposito.anchoCarril - eq.ancho;
+  txt(c, z.w < 430 ? `Sobra ${fmt(tot)} mm en total → ${fmt(tot / 2)} por lado` : `Carril ${fmt(DATA.deposito.anchoCarril)} − chasis ${fmt(eq.ancho)} = ${fmt(tot)} mm en total → ${fmt(tot / 2)} mm por lado`, (e0x + e1x) / 2, by - 11, "#1f2327", "center", 11.5);
+  // siluetas "transparentes" de cada parte del equipo a su ancho real (se ven aunque queden detrás de la carrocería)
+  const ext = { body: [0.05, 1.05], mast: [0, mastTopAt(eq, st.fork)], forks: [st.fork, st.fork + 0.05] };
+  for (const q of COMPS) if (lat[q.k]) {
+    const [xa, ya] = P(ext[q.k][0], lat[q.k].zmin), [xb, yb] = P(ext[q.k][1], lat[q.k].zmax), w0 = Math.abs(xb - xa), h0 = Math.max(Math.abs(ya - yb), 3);
+    c.fillStyle = q.col; c.globalAlpha = q.k === "forks" ? 0.55 : 0.10; c.fillRect(Math.min(xa, xb), Math.min(ya, yb), w0, h0); c.globalAlpha = 1;
+    c.setLineDash([4, 3]); c.strokeStyle = q.col; c.lineWidth = 1.3; c.strokeRect(Math.min(xa, xb), Math.min(ya, yb), w0, h0); c.setLineDash([]);
+  }
+  // cotas equipo ↔ columna (del lado más justo): ruedas/carrocería, horquillas y torre
+  const sideLo = stableSide(lat), ez = sideLo ? yi - cl : yi + cl, ezO = sideLo ? yi + cl : yi - cl;
+  { // lado opuesto: valor del chasis (así se ve que el sobrante es de CADA lado)
+    const k = lat.body, v = sideLo ? k.hi : k.lo, tz = sideLo ? k.zmax : k.zmin, [xa, ay] = P(0.45, ezO), [xb] = P(0.45, tz), col = stCol[latStatus(v)];
+    c.fillStyle = col; c.globalAlpha = 0.3; c.fillRect(Math.min(xa, xb), ay - 7, Math.abs(xb - xa), 14); c.globalAlpha = 1;
+    if (Math.abs(xb - xa) > 12) dimLine(c, xa, ay, xb, ay, col, 1.8); else { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(xa, ay - 8); c.lineTo(xa, ay + 8); c.moveTo(xb, ay - 8); c.lineTo(xb, ay + 8); c.stroke(); }
+    const oS = xa < xb ? -1 : 1; txt(c, fmt(v * 1000) + " mm", xa + oS * 8, ay, col, oS < 0 ? "right" : "left", 11.5);
+  }
+  for (const q of COMPS) if (lat[q.k]) {
+    const v = sideLo ? lat[q.k].lo : lat[q.k].hi, tz = sideLo ? lat[q.k].zmin : lat[q.k].zmax, y = q.row;
+    const [xa, ay] = P(y, ez), [xb] = P(y, tz), col = stCol[latStatus(v)], outS = xa < xb ? -1 : 1;
+    c.fillStyle = col; c.globalAlpha = 0.3; c.fillRect(Math.min(xa, xb), ay - 7, Math.abs(xb - xa), 14); c.globalAlpha = 1;
+    if (Math.abs(xb - xa) > 12) dimLine(c, xa, ay, xb, ay, col, 1.8); else { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(xa, ay - 8); c.lineTo(xa, ay + 8); c.moveTo(xb, ay - 8); c.lineTo(xb, ay + 8); c.stroke(); }
+    txt(c, q.name + " " + fmt(v * 1000) + " mm/lado", xa + outS * 8, ay, col, outS < 0 ? "right" : "left", 11.5);
+  }
+  if (pre) txt(c, "Previsto al entrar (equipo fuera del carril)", T3.sz.d.w + 18, 16, "#5d666e", "left", 12);
+  c.restore();
+}
+function drawSideOverlay(c, st) {
+  const z = T3.sz.s, cam = T3.camS, G = GEO, yi = PLAN.yi, eq = PLAN.eq, tp = PLAN.tp, cr = DATA.criterios, sg = sel.side === "L" ? 1 : -1;
+  const P = (x, y) => pj(cam, z, x, y, yi), cth = Math.cos(st.th);
+  const backX = sel.side === "L" ? 0.1 : G.W - 0.1, al = sel.side === "L" ? "left" : "right", pad = sel.side === "L" ? 6 : -6;
+  c.save();
+  // nervios
+  G.levels.slice(1).forEach((h, i) => { const [x, y] = P(backX, h); txt(c, "Nervio " + (i + 1) + " · " + fmt(h * 1000), x + pad, y + 10, "#c25a0e", al, 11); });
+  txt(c, "Piso · posición 0", P(backX, 0)[0] + pad, P(backX, 0)[1] - 9, "#5d666e", al, 11);
+  // torre máxima (línea) y sobrante vivo
+  const hMax = m(eq.elevacionMax), [lx0, ly] = P(sel.side === "L" ? -0.3 : G.xR - 3.6, hMax), [lx1] = P(sel.side === "L" ? G.xL + 3.6 : G.W + 0.3, hMax);
+  c.setLineDash([6, 4]); c.strokeStyle = "#0b7a3b"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(lx0, ly); c.lineTo(lx1, ly); c.stroke(); c.setLineDash([]);
+  const sob = hMax - st.fork;
+  txt(c, "Torre máx. " + fmt(eq.elevacionMax) + " · sobran " + fmt(sob * 1000), sel.side === "L" ? lx1 - 6 : lx0 + 6, ly - 9, "#0b7a3b", sel.side === "L" ? "right" : "left", 11);
+  // altura de destino (línea azul) = nervio + holgura
+  const [dx0, dy] = P(sel.side === "L" ? -0.3 : G.xR - 3.6, PLAN.hT), [dx1] = P(sel.side === "L" ? G.xL + 3.6 : G.W + 0.3, PLAN.hT);
+  if (PLAN.railH > 0) { c.setLineDash([2, 4]); c.strokeStyle = "#1b6fb3"; c.lineWidth = 1.1; c.beginPath(); c.moveTo(dx0, dy); c.lineTo(dx1, dy); c.stroke(); c.setLineDash([]); }
+  // altura de horquillas (cota viva)
+  const xt = st.x + cth * (tp.xf + Math.max(tp.fl, m(DATA.pallet.largo)) + 0.14);
+  const [fx, fy] = P(xt, st.fork + 0.045), [, gy] = P(xt, 0);
+  dimLine(c, fx, gy, fx, fy, "#1b6fb3", 1.7);
+  const fwdR = cth >= 0; txt(c, "Horquillas " + fmt(st.fork * 1000), fx + (fwdR ? 8 : -8), (gy + fy) / 2, "#1b6fb3", fwdR ? "left" : "right", 12);
+  // pallet sobre el nervio destino: sobrante vivo
+  if (st.load === "carry" && PLAN.railH > 0) {
+    const d = st.fork + 0.045 - PLAN.railH, xm = st.x + cth * (tp.xf + m(DATA.pallet.largo) / 2), [px, py0] = P(xm, PLAN.railH), [, py1] = P(xm, st.fork + 0.045);
+    c.setLineDash([3, 3]); c.strokeStyle = "#1b6fb3"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px - 38, py0); c.lineTo(px + 38, py0); c.stroke(); c.setLineDash([]);
+    if (d > 0.012) { dimLine(c, px, py0, px, py1, "#0b7a3b", 1.8); txt(c, "+" + fmt(d * 1000) + " mm sobre el nervio", px + (cth >= 0 ? 8 : -8), (py0 + py1) / 2 - 2, "#0b7a3b", cth >= 0 ? "left" : "right", 12); }
+  }
+  // protector vs. 1.ª posición
+  const gh = m(eq.alturaProtector), n1 = G.levels[1], [gx, gyy] = P(st.x + cth * -0.75, gh), ok = gh <= n1;
+  const colG = ok ? "#1b8a4b" : "#b26a00";
+  txt(c, "Protector " + fmt(eq.alturaProtector) + (ok ? "" : " (nervio 1: " + fmt(n1 * 1000) + ")"), gx, gyy - 12, colG, "center", 11);
+  c.restore();
+}
+
+/* ---------- Medidores en vivo ---------- */
+function updateMeters(st, lat, cl) {
+  const cr = DATA.criterios, d = DATA.deposito, eq = PLAN.eq, rows = [];
+  const diff = (v, ref) => v >= ref ? `Sobran ${fmt(v - ref)} mm sobre lo recomendado (${fmt(ref)}).` : `Faltan ${fmt(ref - v)} mm para lo recomendado (${fmt(ref)}).`;
+  const add = (label, val, sub, stt, ratio, tick) => rows.push({ label, val, sub, stt, ratio, tick });
+  // 1) margen del EQUIPO a la columna (lo que importa) y, aparte, del pallet
+  const mmv = o => Math.round(Math.min(o.lo, o.hi) * 1000 + 1e-6), stt0 = PLAN.stats;
+  { const F = fullLat(lat), L = F.lat, v = mmv(L.eq), mn = stt0.lat == null ? v : Math.round(stt0.lat * 1000 + 1e-6), pc = k => fmt(mmv(L[k])), tot = Math.round((L.body.lo + L.body.hi) * 1000 + 1e-6);
+    add("Margen del equipo a la columna (por lado)", fmt(v) + " mm", `${F.pre ? "Previsto al entrar. " : ""}Es lo que sobra de CADA lado; entre los dos lados suman ${fmt(tot)} mm (carril ${fmt(d.anchoCarril)} − chasis ${fmt(eq.ancho)}). Por parte: chasis ${pc("body")} · horquillas ${pc("forks")} · torre ${pc("mast")} mm. ` + diff(v, cr.margenLateralOk) + " Mínimo de todo el recorrido: " + fmt(mn) + " mm.", latStatus(v / 1000), v / (cr.margenLateralOk * 1.5), 1 / 1.5);
+    if (lat && lat.pallet) { const vp = mmv(lat.pallet); add("Margen del pallet a la columna (por lado)", fmt(vp) + " mm", `Pallet ${fmt(DATA.pallet.ancho)} mm sobre los nervios; sobrante de cada lado. ` + diff(vp, cr.margenLateralOk), latStatus(vp / 1000), vp / (cr.margenLateralOk * 1.5), 1 / 1.5); } }
+  // 2) holgura en maniobras (contra columnas y paredes)
+  const hv = cl * 1000, mcMin = Math.min(PLAN.mcEntry, PLAN.mcExit) * 1000;
+  add("Holgura libre en este instante", hv > 9999 ? "—" : fmt(hv) + " mm", "Contra columnas y paredes. Mínima prevista: entrada " + fmt(PLAN.mcEntry * 1000) + " mm · salida " + fmt(PLAN.mcExit * 1000) + " mm.",
+      hv >= cr.holguraGiroOk ? "ok" : hv >= cr.holguraGiroOk / 2 ? "warn" : "bad", hv / (cr.holguraGiroOk * 2), 0.5);
+  // 3) pasillo vs Ast
+  const sp = d.pasillo - eq.ast;
+  add("Pasillo vs. giro del fabricante (Ast)", (sp >= 0 ? "sobran " : "faltan ") + fmt(Math.abs(sp)) + " mm", `Pasillo ${fmt(d.pasillo)} mm · Ast ${fmt(eq.ast)} mm. ` + diff(sp, cr.holguraPasilloOk), sp >= cr.holguraPasilloOk ? "ok" : sp >= 0 ? "warn" : "bad", sp / (cr.holguraPasilloOk * 2), 0.5);
+  // 4) elevación
+  const elevS = eq.elevacionMax - st.fork * 1000, needS = eq.elevacionMax - PLAN.hT * 1000;
+  add("Elevación disponible", fmt(elevS) + " mm", `Horquillas a ${fmt(st.fork * 1000)} mm de ${fmt(eq.elevacionMax)}. Para el destino (${fmt(PLAN.hT * 1000)} mm) ${needS >= 0 ? "sobran " : "faltan "}${fmt(Math.abs(needS))} mm.`, needS >= 0 ? "ok" : "bad", elevS / eq.elevacionMax, 1);
+  // 5) pallet sobre el nervio
+  if (PLAN.railH > 0) { const dd = (st.load === "carry" ? st.fork + 0.045 : PLAN.railH) - PLAN.railH, apo = st.load === "placed" || dd <= 0.012;
+    add("Pallet sobre el nervio destino", apo ? "apoyado" : "+" + fmt(dd * 1000) + " mm", `Se eleva ${fmt(cr.holguraDeposito)} mm por encima del nervio (${fmt(PLAN.railH * 1000)} mm) y se apoya bajando.`, "ok", apo ? 1 : dd / (cr.holguraDeposito / 1000 * 1.2), 0.83); }
+  // 6) mástil plegado vs 1.ª posición
+  const n1 = d.alturaNervios[0], sv = n1 - eq.mastilPlegado, sg = n1 - eq.alturaProtector;
+  add("Paso bajo un pallet en la 1.ª posición", sv >= 0 ? "pasa" : "faltan " + fmt(-sv) + " mm", `Mástil plegado ${fmt(eq.mastilPlegado)} mm y protector ${fmt(eq.alturaProtector)} mm vs. nervio 1 a ${fmt(n1)} mm (protector: ${sg >= 0 ? "sobran " : "faltan "}${fmt(Math.abs(sg))} mm). Informativo: condiciona el orden de carga del carril.`, sv >= 0 ? "ok" : "warn", Math.max(0, 1 + sv / 1000), 1);
+  paintMeters(rows);
+}
+function paintMeters(rows) {   // actualiza los medidores sin reconstruir el DOM (evita tirones)
+  const host = $("#meters"), sig = rows.map(r => r.label).join("|");
+  if (T3.msig !== sig) {
+    T3.msig = sig;
+    host.innerHTML = rows.map(r => `<div class="mt"><div class="r"><span class="l">${r.label}</span><span class="v"></span></div><div class="s"></div><div class="bar"><i></i><b></b></div></div>`).join("");
+    T3.mrows = [...host.children].map(e => ({ el: e, v: e.querySelector(".v"), s: e.querySelector(".s"), i: e.querySelector(".bar i"), b: e.querySelector(".bar b"), c: {} }));
+  }
+  rows.forEach((r, k) => {
+    const n = T3.mrows[k], c = n.c, w = Math.round(clamp(r.ratio, 0, 1) * 100) + "%", t = Math.round(r.tick * 100) + "%";
+    if (c.v !== r.val) { n.v.textContent = r.val; c.v = r.val; }
+    if (c.s !== r.sub) { n.s.textContent = r.sub; c.s = r.sub; }
+    if (c.t !== r.stt) { n.el.className = "mt " + r.stt; c.t = r.stt; }
+    if (c.w !== w) { n.i.style.width = w; c.w = w; }
+    if (c.k !== t) { n.b.style.left = t; c.k = t; }
+  });
+}
+</script>
+<script>
+/* ---------- Interfaz y bucle de animación ---------- */
+let playing = true, speed = 1, tPlay = 0, lastTs = null, lastHud = "";
+function restart() { tPlay = 0; trail = null; lastStamp = null; }
+function rebuild(full) {
+  GEO = GEO || buildGeometry();
+  PLAN = buildPlan(); PLAN.stats = planStats();
+  bgTop = null; trail = null; lastStamp = null; tPlay = 0;
+  renderChecks();
+  if (typeof rebuild3D === "function") rebuild3D();
+}
+function populateControls() {
+  $("#clientName").textContent = DATA.cliente;
+  $("#lead").textContent = "Recorrido ilustrativo de cada equipo dentro de los racks drive-in de " + DATA.cliente + ": entra al pasillo, gira, ingresa al carril, deposita el pallet y sale. Elegí el equipo, el carril y la posición del pallet.";
+  document.title = "Simulación de operación · " + DATA.cliente + " · Grupo Pomiglio";
+  const seg = $("#eqSeg"); seg.innerHTML = "";
+  DATA.equipos.forEach((e, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "eqbtn"; b.setAttribute("aria-pressed", i === sel.eq);
+    b.innerHTML = `<b>${e.nombre}</b><span>${e.modelo}</span>`;
+    b.onclick = () => { sel.eq = i; seg.querySelectorAll(".eqbtn").forEach((x, j) => x.setAttribute("aria-pressed", j === i)); rebuild(); };
+    seg.appendChild(b);
+  });
+  const side = $("#selSide"); side.innerHTML = `<option value="L">Izquierdo</option><option value="R">Derecho</option>`; side.value = sel.side;
+  const lane = $("#selLane"); lane.innerHTML = "";
+  for (let i = 0; i < GEO.n; i++) lane.insertAdjacentHTML("beforeend", `<option value="${i}">Carril ${i + 1}${i === 0 ? " (el más cercano a la puerta)" : ""}</option>`);
+  lane.value = sel.lane;
+  const lev = $("#selLevel"); lev.innerHTML = ""; const names = ["Piso", ...DATA.deposito.alturaNervios.map((h, i) => "Nivel " + (i + 1) + " · nervio a " + fmt(h) + " mm")];
+  names.forEach((n, i) => lev.insertAdjacentHTML("beforeend", `<option value="${i}">${n}</option>`)); lev.value = sel.level;
+  side.onchange = () => { sel.side = side.value; rebuild(); };
+  lane.onchange = () => { sel.lane = +lane.value; rebuild(); };
+  lev.onchange = () => { sel.level = +lev.value; rebuild(); };
+  $("#selView").onchange = e => { sel.view = e.target.value; sizeCanvases(); rebuild(); };
+  $("#btnPlay").onclick = () => { playing = !playing; $("#btnPlay").textContent = playing ? "Pausa" : "Seguir"; };
+  $("#btnRestart").onclick = () => { restart(); playing = true; $("#btnPlay").textContent = "Pausa"; };
+  $("#rngSpeed").oninput = e => { speed = +e.target.value; };
+}
+function setHud(st, cl) {
+  const mm = Math.round(cl * 1000), cr = DATA.criterios, cls = mm >= cr.holguraGiroOk ? "ok" : mm >= cr.holguraGiroOk / 2 ? "warn" : "bad";
+  const key = st.phase + "|" + (mm < 0 ? "x" : Math.round(mm / 5));
+  if (key === lastHud) return; lastHud = key;
+  document.querySelectorAll(".hudPhase").forEach(e => e.textContent = st.phase);
+  document.querySelectorAll(".hudClr").forEach(el => { el.textContent = "Holgura: " + (mm > 9999 ? "—" : fmt(mm) + " mm"); el.className = "clr hudClr " + cls; });
+}
+function drawTop(st) {
+  if (!bgTop) drawBG();
+  const c = ctxTop; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvTop.width, cvTop.height);
+  c.drawImage(bgTop, 0, 0);
+  if (trail) c.drawImage(trail, 0, 0);
+  setWorld(c, topView.sc, topView.vb);
+  const L = m(DATA.pallet.largo), A = m(DATA.pallet.ancho);
+  if (st.load === "placed") drawPalletTop(c, PLAN.cX, PLAN.yi, L, A);
+  drawTruckTop(c, st, PLAN.tp, st.load === "carry");
+}
+function frame(ts) {
+  if (lastTs == null) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.1); lastTs = ts;
+  if (playing) { tPlay += dt * speed; if (tPlay > PLAN.total + 1.4) restart(); }
+  const st = stateAt(Math.min(tPlay, PLAN.total));
+  const loaded = st.load === "carry";
+  const cl = clearNow(PLAN.tp, st, loaded);
+  if (view3d && T3 && T3.ready) { update3D(st); render3D(st, cl); }
+  else if (!view3d) { stampTrail(st, loaded); drawTop(st); drawSide(st); }
+  setHud(st, cl);
+  requestAnimationFrame(frame);
+}
+function setView(is3d) {
+  $("#tg2d").setAttribute("aria-pressed", !is3d); $("#tg3d").setAttribute("aria-pressed", is3d);
+  $("#cvTopWrap").hidden = is3d; $("#cv3dWrap").hidden = !is3d; $("#ctrl3d").hidden = !is3d; $("#hint3d").hidden = !is3d;
+  $("#cuts3d").hidden = !is3d; $("#card2dSide").hidden = is3d; $("#card2dFront").hidden = is3d;
+  $("#topTitle").textContent = is3d ? "Vista 3D · orbitá con el dedo" : "Vista 2D desde arriba";
+  if (is3d) { view3d = true; start3D(); } else { view3d = false; trail = null; lastStamp = null; sizeCanvases(); }
+}
+function init() {
+  GEO = buildGeometry();
+  populateControls();
+  PLAN = buildPlan(); PLAN.stats = planStats();
+  sizeCanvases(); renderChecks(); renderData();
+  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { sizeCanvases(); }, 120); }).observe($("#cvTopWrap"));
+  $("#tg2d").onclick = () => setView(false); $("#tg3d").onclick = () => setView(true);
+  requestAnimationFrame(frame);
+  setView(true);   // la vista 3D es la vista por defecto (si no hay conexión o WebGL, vuelve sola a la 2D)
+}
+init();
+</script>
+</body>
+</html>
