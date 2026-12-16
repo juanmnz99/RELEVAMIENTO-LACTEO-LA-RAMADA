@@ -562,7 +562,8 @@ function drawBG() {
   for (const q of DATA.galpon.palletsARetirar) drawPalletTop(c, m(q.x), m(q.y), A, L);
   if (sel.view === "full") { label(c, sc, "Pallets a retirar", m(DATA.galpon.palletsARetirar[0].x) + 3.2, m(DATA.galpon.palletsARetirar[0].y), 11, "#6b4e00", "left");
     label(c, sc, "Galpón 1 · zona de carga", 0.6, GEO.Hu - 1.0, 12, "#5d666e", "left"); }
-  label(c, sc, "Galpón 2 · racks penetrables", 0.6, GEO.Hu + 0.9, 11, "#5d666e", "left");
+  const nar = topView.w < 480;
+  label(c, sc, nar ? "Galpón 2" : "Galpón 2 · racks penetrables", 0.6, GEO.Hu + 0.9, 11, "#5d666e", "left");
   // números de carril
   for (const side of ["L", "R"]) for (let i = 0; i < GEO.n; i++) {
     const xx = side === "L" ? GEO.xL + 0.32 : GEO.xR - 0.32, yy = GEO.laneY(i), isSel = side === sel.side && i === sel.lane;
@@ -574,7 +575,7 @@ function drawBG() {
   c.strokeStyle = "#1f2327"; c.lineWidth = 0.04; c.beginPath(); c.moveTo(GEO.xL, ya); c.lineTo(GEO.xR, ya); c.stroke();
   for (const xx of [GEO.xL, GEO.xR]) { c.beginPath(); c.moveTo(xx, ya - 0.2); c.lineTo(xx, ya + 0.2); c.stroke(); }
   label(c, sc, "Pasillo " + (DATA.deposito.pasillo / 1000).toLocaleString("es-AR", { minimumFractionDigits: 2 }) + " m", GEO.cx, ya - 0.5, 12, "#1f2327");
-  label(c, sc, "Carriles de 1,40 m de ancho libre", GEO.cx, GEO.yB0 - 0.9, 11, "#5d666e");
+  label(c, sc, nar ? "Carriles 1,40 m" : "Carriles de 1,40 m de ancho libre", GEO.cx, GEO.yB0 - 0.9, 11, "#5d666e");
 }
 
 /* ---------- Equipo en vista superior ---------- */
@@ -624,11 +625,12 @@ function drawSide(st) {
   c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
   const eq = PLAN.eq, tp = PLAN.tp, pal = DATA.pallet, L = m(pal.largo), depth = GEO.depth, nerv = GEO.levels.slice(1);
   c.font = "600 11px system-ui,sans-serif"; c.textBaseline = "middle";
+  const nr = W < 480, LB = [];   // etiquetas: se dibujan al final, sin pisarse entre sí y sobre el equipo
+  const lab = (t, x, y, al, col) => LB.push({ t, x, y, al, col });
   // zonas
   c.fillStyle = "#f3f4f1"; c.fillRect(X(SIDE.dMin()), Y(0) - 0, W, H);
   c.fillStyle = "#eef3f0"; c.fillRect(X(0), 0, X(depth) - X(0), Y(0));
-  c.fillStyle = "#5d666e"; c.textAlign = "left"; c.fillText("Pasillo", X(SIDE.dMin()) + 6, Y(0) - 10);
-  c.textAlign = "right"; c.fillText("Fondo del carril", X(depth) - 6, Y(0) - 10);
+  lab("Pasillo", X(SIDE.dMin()) + 6, Y(0) - 10, "left", "#5d666e"); lab(nr ? "Fondo" : "Fondo del carril", X(depth) - 6, Y(0) - 10, "right", "#5d666e");
   // columnas del carril (fondo)
   c.strokeStyle = "#aab3bb"; c.lineWidth = 3;
   for (let d = 0; d <= depth + 1e-6; d += 2) { c.beginPath(); c.moveTo(X(d), Y(0)); c.lineTo(X(d), Y(nerv[nerv.length - 1] + 1.3)); c.stroke(); }
@@ -648,13 +650,13 @@ function drawSide(st) {
   // líneas de referencia
   const cr = DATA.criterios, dash = (h, color, txt) => {
     c.save(); c.setLineDash([5, 4]); c.strokeStyle = color; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(SIDE.dMin()), Y(h)); c.lineTo(W, Y(h)); c.stroke(); c.restore();
-    c.fillStyle = color; c.textAlign = "left"; c.fillText(txt, X(SIDE.dMin()) + 6, Y(h) - 8);
+    lab(txt, X(SIDE.dMin()) + 6, Y(h) - 8, "left", color);
   };
   dash(m(eq.elevacionMax), "#0b7a3b", "Máx. " + fmt(eq.elevacionMax));
-  dash(PLAN.hT, "#1b6fb3", "Destino + " + fmt(cr.holguraDeposito) + ": " + fmt(PLAN.hT * 1000));
-  dash(m(eq.mastilPlegado), "#b26a00", "Mástil plegado " + fmt(eq.mastilPlegado));
+  dash(PLAN.hT, "#1b6fb3", nr ? "Destino " + fmt(PLAN.hT * 1000) : "Destino + " + fmt(cr.holguraDeposito) + ": " + fmt(PLAN.hT * 1000));
+  dash(m(eq.mastilPlegado), "#b26a00", (nr ? "Mástil pleg. " : "Mástil plegado ") + fmt(eq.mastilPlegado));
   if (DATA.deposito.alturaVigaEntrada) dash(m(DATA.deposito.alturaVigaEntrada), "#c62828", "Viga de entrada " + fmt(DATA.deposito.alturaVigaEntrada));
-  c.fillStyle = "#e8741d"; c.textAlign = "right"; nerv.forEach((h, i) => c.fillText("Nervio " + (i + 1) + ": " + fmt(h * 1000), X(depth) - 6, Y(h) + 12));
+  nerv.forEach((h, i) => lab("Nervio " + (i + 1) + ": " + fmt(h * 1000), X(depth) - 6, Y(h) + 12, "right", "#e8741d"));
   // suelo
   c.fillStyle = "#6f7983"; c.fillRect(0, Y(0), W, 3);
   // equipo
@@ -683,6 +685,19 @@ function drawSide(st) {
     c.strokeStyle = "#a88454"; c.lineWidth = 1; c.strokeRect(u(tp.xf + 0.03), Y(fork + m(pal.alto)), (L - 0.03) * sc, m(pal.alto) * sc);
   }
   c.globalAlpha = 1;
+  // etiquetas (con halo blanco; si chocan con otra se corren hacia arriba/abajo)
+  const R = [], hh = 14; c.font = "600 11px system-ui,sans-serif"; c.textBaseline = "middle"; c.lineJoin = "round";
+  for (const q of LB) {
+    const tw = c.measureText(q.t).width; let x = q.al === "right" ? Math.max(q.x, tw + 3) : Math.min(q.x, W - tw - 3); const xa = q.al === "right" ? x - tw : x;
+    let y = q.y;
+    for (let k = 0; k < 10; k++) {
+      const yy = q.y + (k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * hh);
+      if (yy < hh / 2 || yy > H - hh / 2) continue;
+      if (!R.some(r => xa < r[1] && xa + tw > r[0] && yy - hh / 2 < r[3] && yy + hh / 2 > r[2])) { y = yy; break; }
+    }
+    R.push([xa, xa + tw, y - hh / 2, y + hh / 2]);
+    c.textAlign = q.al; c.lineWidth = 3.5; c.strokeStyle = "rgba(255,255,255,.9)"; c.strokeText(q.t, x, y); c.fillStyle = q.col; c.fillText(q.t, x, y);
+  }
 }
 
 /* ---------- Corte frontal (ancho en el carril) ---------- */
@@ -824,8 +839,10 @@ function size3D() {
   const dpr = T3.dpr, wrap = $("#cv3dWrap");
   const w = Math.max(wrap.clientWidth, 200), h = Math.round(clamp(w * (w < 600 ? 0.95 : 0.62), 320, 620));
   const wc = Math.max($("#cutsBody").clientWidth, 200);
-  T3.sz = { main: { w, h }, f: { w: wc, h: Math.round(clamp(wc * 0.6, 220, 360)) }, s: { w: wc, h: Math.round(clamp(wc * 0.62, 230, 390)) } };
-  const dw = Math.round(Math.min(190, wc * 0.44)); T3.sz.d = { w: dw, h: Math.round(dw / 1.45) };
+  const cp = wc < 520;   // pantalla angosta (celular): cortes más altos, letra más chica y recuadro de detalle compacto
+  T3.cp = cp; T3.fs = wc < 400 ? 0.86 : cp ? 0.92 : 1;
+  T3.sz = { main: { w, h }, f: { w: wc, h: Math.round(cp ? clamp(wc * 1.0, 300, 430) : clamp(wc * 0.6, 220, 360)) }, s: { w: wc, h: Math.round(cp ? clamp(wc * 0.9, 280, 420) : clamp(wc * 0.62, 230, 390)) } };
+  const dw = Math.round(cp ? Math.min(160, wc * 0.46) : Math.min(190, wc * 0.44)); T3.sz.d = { w: dw, h: Math.round(dw / 1.45) };
   for (const k in T3.sz) { if (!T3.cvs[k]) continue; const cv = T3.cvs[k], z = T3.sz[k]; cv.width = Math.round(z.w * dpr); cv.height = Math.round(z.h * dpr); cv.style.width = "100%"; cv.style.height = z.h + "px"; }
   T3.gw = Math.max(w, wc); T3.gh = Math.max(h, T3.sz.f.h, T3.sz.s.h, T3.sz.d.h);
   T3.renderer.setSize(T3.gw, T3.gh, false);
@@ -1161,9 +1178,18 @@ function render3D(st, cl) {
 const _v = () => (_v.v = _v.v || new THREE.Vector3());
 function pj(cam, z, x, y, zz) { const v = _v().set(x, y, zz).project(cam); return [(v.x + 1) / 2 * z.w, (1 - v.y) / 2 * z.h]; }
 function txt(c, s, x, y, col, align, size) {
-  c.font = "700 " + (size || 12) + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; c.textAlign = align || "center"; c.textBaseline = "middle";
-  const tw = c.measureText(s).width, cw = c.canvas.width / T3.dpr;   // el texto no se sale del lienzo
+  size = Math.max(9, (size || 12) * (T3.fs || 1));
+  c.font = "700 " + size + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; c.textAlign = align || "center"; c.textBaseline = "middle";
+  const tw = c.measureText(s).width, cw = c.canvas.width / T3.dpr, ch = c.canvas.height / T3.dpr;   // el texto no se sale del lienzo
   if (align === "left") x = Math.min(x, cw - tw - 4); else if (align === "right") x = Math.max(x, tw + 4); else x = clamp(x, tw / 2 + 4, cw - tw / 2 - 4);
+  // las etiquetas no se pisan entre sí: si chocan con otra ya dibujada, se corren hacia arriba o abajo
+  const L = c.canvas._lbl || (c.canvas._lbl = []), hh = size + 3, xa = align === "left" ? x : align === "right" ? x - tw : x - tw / 2;
+  for (let k = 0; k < 10; k++) {
+    const yy = y + (k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (hh * 0.92));
+    if (yy < hh / 2 || yy > ch - hh / 2) continue;
+    if (!L.some(r => xa < r[1] && xa + tw > r[0] && yy - hh / 2 < r[3] && yy + hh / 2 > r[2])) { y = yy; break; }
+  }
+  L.push([xa, xa + tw, y - hh / 2, y + hh / 2]);
   c.lineWidth = 3.5; c.strokeStyle = "rgba(255,255,255,.92)"; c.lineJoin = "round"; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y);
 }
 function dimLine(c, x0, y0, x1, y1, col, w) {
@@ -1196,7 +1222,7 @@ function renderCuts3D(st, cl) {
   c = glView(cS, "s", { split: true, clip: T3.clipS }); drawSideOverlay(c, st);
   const nw = performance.now(); if (nw - (T3.tm || 0) > 100) { T3.tm = nw; updateMeters(st, lat, cl); }
 }
-const COMPS = [{ k: "body", name: "Chasis", col: "#1f9a57", row: 0.45 }, { k: "forks", name: "Horquillas", col: "#1b6fb3", row: 1.0 }, { k: "mast", name: "Torre", col: "#3a3f45", row: 1.6 }];
+const COMPS = [{ k: "body", short: "Chasis", name: "Chasis", col: "#1f9a57", row: 0.45 }, { k: "forks", short: "Horq.", name: "Horquillas", col: "#1b6fb3", row: 1.0 }, { k: "mast", short: "Torre", name: "Torre", col: "#3a3f45", row: 1.6 }];
 function mastTopAt(eq, f) { const H0 = m(eq.mastilPlegado), E = Math.max(m(eq.mastilExtendido) - H0, 0.5), el = m(eq.elevacionMax); return H0 + clamp((f - 1.4) / Math.max(el - 1.4, 0.5), 0, 1) * E; }
 function pseudoLat() {   // equipo todavía fuera del carril: márgenes previstos con las medidas del equipo
   const yi = PLAN.yi, cl = GEO.clear / 2, R = compRects(PLAN.tp), out = {};
@@ -1217,6 +1243,11 @@ function stableSide(lat) {   // lado crítico con histéresis: si los dos lados 
   const d = lat.eq.lo - lat.eq.hi; if (T3.sideLo === undefined || Math.abs(d) > 0.004) T3.sideLo = d <= 0; return T3.sideLo;
 }
 function compY(st, k) { return k === "mast" ? 1.6 : k === "forks" ? Math.max(st.fork, 0.35) + 0.03 : 0.45; }
+function fitTxt(c, s, x, y, maxW, size) {   // texto que se achica hasta entrar en el ancho disponible
+  let f = size; c.font = "700 " + f + "px system-ui,sans-serif";
+  while (f > 6.5 && c.measureText(s).width > maxW) { f -= 0.5; c.font = "700 " + f + "px system-ui,sans-serif"; }
+  c.fillText(s, x, y);
+}
 function drawDetail(c, st, lat0) {   // recuadro de detalle (arriba a la izquierda): distancia EQUIPO ↔ columna ampliada
   const z = T3.sz.d, cam = T3.camD, G = GEO, yi = PLAN.yi, cl = G.clear / 2, sg = sel.side === "L" ? 1 : -1, ox = 8, oy = 8, lat = fullLat(lat0).lat;
   const sideLo = stableSide(lat), key = sideLo ? lat.eq.keyLo : lat.eq.keyHi, cm = COMPS.find(q => q.k === key);
@@ -1225,6 +1256,7 @@ function drawDetail(c, st, lat0) {   // recuadro de detalle (arriba a la izquier
   let dS = T3.dsm; if (!dS || Math.abs(dS.z - zT) > 2 || Math.abs(dS.y - yT) > 2) dS = T3.dsm = { y: yT, z: zT, t: tn };
   const kk = 1 - Math.exp(-Math.min(tn - dS.t, 100) / 90); dS.t = tn; dS.y += (yT - dS.y) * kk; dS.z += (zT - dS.z) * kk;   // la lupa se desplaza suave, sin saltos
   const yH = dS.y, zm = dS.z, hD = 0.30, aD = z.w / z.h;
+  c.canvas._lbl = [];
   cam.left = -hD * aD; cam.right = hD * aD; cam.top = hD; cam.bottom = -hD; cam.near = 0.05; cam.far = 60; cam.updateProjectionMatrix();
   cam.position.set(T3.camX, yH, zm); cam.lookAt(T3.cutX - sg * 10, yH, zm); cam.updateMatrixWorld();
   glView(cam, "d", { split: true, clip: T3.clipF, dest: c, dx: ox, dy: oy });
@@ -1238,11 +1270,11 @@ function drawDetail(c, st, lat0) {   // recuadro de detalle (arriba a la izquier
   txt(c, "columna", clamp(xa + outS * 24, ox + 26, ox + z.w - 26), oy + z.h * 0.88, "#39414a", "center", 10);
   txt(c, cm.k === "body" ? "chasis" : cm.name.toLowerCase(), clamp(xb - outS * 30, ox + 30, ox + z.w - 30), oy + z.h * 0.76, "#39414a", "center", 10);
   c.strokeStyle = "#1f2327"; c.lineWidth = 2; c.strokeRect(ox, oy, z.w, z.h);
-  c.fillStyle = "rgba(31,35,39,.9)"; c.fillRect(ox, oy + z.h, z.w, 16); c.fillStyle = "#fff"; c.font = "700 10.5px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-  c.fillText("DETALLE · equipo ↔ columna", ox + z.w / 2, oy + z.h + 8.5);
+  c.fillStyle = "rgba(31,35,39,.9)"; c.fillRect(ox, oy + z.h, z.w, 16); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
+  fitTxt(c, T3.cp ? "DETALLE · equipo ↔ columna" : "DETALLE · equipo ↔ columna", ox + z.w / 2, oy + z.h + 8.5, z.w - 8, 10.5);
   const v = k => lat[k] ? fmt(Math.min(lat[k].lo, lat[k].hi) * 1000) : "—";
   c.fillStyle = "rgba(255,255,255,.95)"; c.fillRect(ox, oy + z.h + 16, z.w, 16); c.strokeRect(ox, oy + z.h + 16, z.w, 16);
-  c.fillStyle = "#1f2327"; c.font = "700 10px system-ui,sans-serif"; c.fillText(`Chasis ${v("body")} · Horq. ${v("forks")} · Torre ${v("mast")}`, ox + z.w / 2, oy + z.h + 24.5);
+  c.fillStyle = "#1f2327"; fitTxt(c, `Chasis ${v("body")} · Horq. ${v("forks")} · Torre ${v("mast")}`, ox + z.w / 2, oy + z.h + 24.5, z.w - 8, 10);
   // marca en la vista general de la zona ampliada
   const Q = (y, zz) => pj(T3.camF, T3.sz.f, T3.cutX, y, zz), q0 = Q(yH + 0.3, Math.min(sd.ez, sd.tz) - 0.12), q1 = Q(yH - 0.3, Math.max(sd.ez, sd.tz) + 0.12);
   c.setLineDash([3, 3]); c.strokeStyle = "#1f2327"; c.lineWidth = 1.4; c.strokeRect(Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1]), Math.abs(q1[0] - q0[0]), Math.abs(q1[1] - q0[1]));
@@ -1251,6 +1283,7 @@ function drawDetail(c, st, lat0) {   // recuadro de detalle (arriba a la izquier
 function drawFrontOverlay(c, st, lat0) {
   const z = T3.sz.f, cam = T3.camF, G = GEO, yi = PLAN.yi, cl = G.clear / 2, xc = T3.cutX, eq = PLAN.eq, fl = fullLat(lat0), pre = fl.pre, lat = fl.lat;
   const P = (y, zz) => pj(cam, z, xc, y, zz);
+  c.canvas._lbl = [[0, 8 + T3.sz.d.w + 4, 0, 8 + T3.sz.d.h + 36]];   // zona del recuadro de detalle: las etiquetas no se ponen ahí
   c.save();
   // paredes del carril (caras internas) y cota del ancho libre
   const [e0x, e0y] = P(0, yi - cl), [e1x] = P(0, yi + cl), [, topY] = P(5.0, yi);
@@ -1260,7 +1293,7 @@ function drawFrontOverlay(c, st, lat0) {
   const [, by] = P(-0.3, yi);
   dimLine(c, e0x, by, e1x, by, "#1f2327", 1.4);
   const tot = DATA.deposito.anchoCarril - eq.ancho;
-  txt(c, z.w < 430 ? `Sobra ${fmt(tot)} mm en total → ${fmt(tot / 2)} por lado` : `Carril ${fmt(DATA.deposito.anchoCarril)} − chasis ${fmt(eq.ancho)} = ${fmt(tot)} mm en total → ${fmt(tot / 2)} mm por lado`, (e0x + e1x) / 2, by - 11, "#1f2327", "center", 11.5);
+  txt(c, z.w < 430 ? `Sobra ${fmt(tot)} mm en total → ${fmt(tot / 2)} c/lado` : `Carril ${fmt(DATA.deposito.anchoCarril)} − chasis ${fmt(eq.ancho)} = ${fmt(tot)} mm en total → ${fmt(tot / 2)} mm por lado`, (e0x + e1x) / 2, by - 11, "#1f2327", "center", 11.5);
   // siluetas "transparentes" de cada parte del equipo a su ancho real (se ven aunque queden detrás de la carrocería)
   const ext = { body: [0.05, 1.05], mast: [0, mastTopAt(eq, st.fork)], forks: [st.fork, st.fork + 0.05] };
   for (const q of COMPS) if (lat[q.k]) {
@@ -1281,24 +1314,25 @@ function drawFrontOverlay(c, st, lat0) {
     const [xa, ay] = P(y, ez), [xb] = P(y, tz), col = stCol[latStatus(v)], outS = xa < xb ? -1 : 1;
     c.fillStyle = col; c.globalAlpha = 0.3; c.fillRect(Math.min(xa, xb), ay - 7, Math.abs(xb - xa), 14); c.globalAlpha = 1;
     if (Math.abs(xb - xa) > 12) dimLine(c, xa, ay, xb, ay, col, 1.8); else { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(xa, ay - 8); c.lineTo(xa, ay + 8); c.moveTo(xb, ay - 8); c.lineTo(xb, ay + 8); c.stroke(); }
-    txt(c, q.name + " " + fmt(v * 1000) + " mm/lado", xa + outS * 8, ay, col, outS < 0 ? "right" : "left", 11.5);
+    txt(c, (T3.cp ? q.short : q.name) + " " + fmt(v * 1000) + (T3.cp ? " mm" : " mm/lado"), xa + outS * 8, ay, col, outS < 0 ? "right" : "left", 11.5);
   }
   if (pre) txt(c, "Previsto al entrar (equipo fuera del carril)", T3.sz.d.w + 18, 16, "#5d666e", "left", 12);
   c.restore();
 }
 function drawSideOverlay(c, st) {
   const z = T3.sz.s, cam = T3.camS, G = GEO, yi = PLAN.yi, eq = PLAN.eq, tp = PLAN.tp, cr = DATA.criterios, sg = sel.side === "L" ? 1 : -1;
-  const P = (x, y) => pj(cam, z, x, y, yi), cth = Math.cos(st.th);
+  const P = (x, y) => pj(cam, z, x, y, yi), cth = Math.cos(st.th), cp = T3.cp;
+  c.canvas._lbl = [];
   const backX = sel.side === "L" ? 0.1 : G.W - 0.1, al = sel.side === "L" ? "left" : "right", pad = sel.side === "L" ? 6 : -6;
   c.save();
   // nervios
   G.levels.slice(1).forEach((h, i) => { const [x, y] = P(backX, h); txt(c, "Nervio " + (i + 1) + " · " + fmt(h * 1000), x + pad, y + 10, "#c25a0e", al, 11); });
-  txt(c, "Piso · posición 0", P(backX, 0)[0] + pad, P(backX, 0)[1] - 9, "#5d666e", al, 11);
+  txt(c, cp ? "Piso" : "Piso · posición 0", P(backX, 0)[0] + pad, P(backX, 0)[1] - 9, "#5d666e", al, 11);
   // torre máxima (línea) y sobrante vivo
   const hMax = m(eq.elevacionMax), [lx0, ly] = P(sel.side === "L" ? -0.3 : G.xR - 3.6, hMax), [lx1] = P(sel.side === "L" ? G.xL + 3.6 : G.W + 0.3, hMax);
   c.setLineDash([6, 4]); c.strokeStyle = "#0b7a3b"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(lx0, ly); c.lineTo(lx1, ly); c.stroke(); c.setLineDash([]);
   const sob = hMax - st.fork;
-  txt(c, "Torre máx. " + fmt(eq.elevacionMax) + " · sobran " + fmt(sob * 1000), sel.side === "L" ? lx1 - 6 : lx0 + 6, ly - 9, "#0b7a3b", sel.side === "L" ? "right" : "left", 11);
+  txt(c, (cp ? "Torre máx " : "Torre máx. ") + fmt(eq.elevacionMax) + " · sobran " + fmt(sob * 1000), sel.side === "L" ? lx1 - 6 : lx0 + 6, ly - 9, "#0b7a3b", sel.side === "L" ? "right" : "left", 11);
   // altura de destino (línea azul) = nervio + holgura
   const [dx0, dy] = P(sel.side === "L" ? -0.3 : G.xR - 3.6, PLAN.hT), [dx1] = P(sel.side === "L" ? G.xL + 3.6 : G.W + 0.3, PLAN.hT);
   if (PLAN.railH > 0) { c.setLineDash([2, 4]); c.strokeStyle = "#1b6fb3"; c.lineWidth = 1.1; c.beginPath(); c.moveTo(dx0, dy); c.lineTo(dx1, dy); c.stroke(); c.setLineDash([]); }
@@ -1306,17 +1340,17 @@ function drawSideOverlay(c, st) {
   const xt = st.x + cth * (tp.xf + Math.max(tp.fl, m(DATA.pallet.largo)) + 0.14);
   const [fx, fy] = P(xt, st.fork + 0.045), [, gy] = P(xt, 0);
   dimLine(c, fx, gy, fx, fy, "#1b6fb3", 1.7);
-  const fwdR = cth >= 0; txt(c, "Horquillas " + fmt(st.fork * 1000), fx + (fwdR ? 8 : -8), (gy + fy) / 2, "#1b6fb3", fwdR ? "left" : "right", 12);
+  const fwdR = cth >= 0; txt(c, (cp ? "Horq. " : "Horquillas ") + fmt(st.fork * 1000), fx + (fwdR ? 8 : -8), (gy + fy) / 2, "#1b6fb3", fwdR ? "left" : "right", 12);
   // pallet sobre el nervio destino: sobrante vivo
   if (st.load === "carry" && PLAN.railH > 0) {
     const d = st.fork + 0.045 - PLAN.railH, xm = st.x + cth * (tp.xf + m(DATA.pallet.largo) / 2), [px, py0] = P(xm, PLAN.railH), [, py1] = P(xm, st.fork + 0.045);
     c.setLineDash([3, 3]); c.strokeStyle = "#1b6fb3"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px - 38, py0); c.lineTo(px + 38, py0); c.stroke(); c.setLineDash([]);
-    if (d > 0.012) { dimLine(c, px, py0, px, py1, "#0b7a3b", 1.8); txt(c, "+" + fmt(d * 1000) + " mm sobre el nervio", px + (cth >= 0 ? 8 : -8), (py0 + py1) / 2 - 2, "#0b7a3b", cth >= 0 ? "left" : "right", 12); }
+    if (d > 0.012) { dimLine(c, px, py0, px, py1, "#0b7a3b", 1.8); txt(c, "+" + fmt(d * 1000) + (cp ? " mm s/ nervio" : " mm sobre el nervio"), px + (cth >= 0 ? 8 : -8), (py0 + py1) / 2 - 2, "#0b7a3b", cth >= 0 ? "left" : "right", 12); }
   }
   // protector vs. 1.ª posición
   const gh = m(eq.alturaProtector), n1 = G.levels[1], [gx, gyy] = P(st.x + cth * -0.75, gh), ok = gh <= n1;
   const colG = ok ? "#1b8a4b" : "#b26a00";
-  txt(c, "Protector " + fmt(eq.alturaProtector) + (ok ? "" : " (nervio 1: " + fmt(n1 * 1000) + ")"), gx, gyy - 12, colG, "center", 11);
+  txt(c, "Protector " + fmt(eq.alturaProtector) + (ok || cp ? "" : " (nervio 1: " + fmt(n1 * 1000) + ")"), gx, gyy - 12, colG, "center", 11);
   c.restore();
 }
 
